@@ -5,7 +5,7 @@ What changed in WittyInk, newest first. What changed before it had a repository 
 
 ## Unreleased (0.9 line)
 
-- **The page slider shows a focus ring** when it is reached with Tab or a remote, like every other control (#20). Before, only its thumb glowed faintly.
+- **The page slider shows a focus ring** when it is reached with Tab or a remote, like every other control (#20). Before, only its thumb glowed faintly. On a TV it is a 48-high target, like every control there.
 
 ## 0.4.2
 
