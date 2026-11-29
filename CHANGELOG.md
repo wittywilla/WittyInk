@@ -9,6 +9,15 @@ What changed in WittyInk, newest first. What changed before it had a repository 
 
 - **Made for WittyMediaServer 0.9.** Module API 6, built with WittyModule 0.6.0, for servers 0.9.0-alpha to 0.9.x. Servers 0.8.x keep the 0.4.x line.
 
+### Changed and fixed
+
+- **A reader's panel takes focus when it opens, and gives it back when it closes** (#16), in every reader that uses WittyInk: Contents starts on the chapter being read, the display settings on the choice in use, Search on its box; closing any of them (Search too, which used to drop focus to the page) returns to the button that opened it. A keyboard or TV remote never has to find its way into the panel or back.
+- **In TV mode** the panel's close button doesn't name the Esc key.
+
+### Developer notes
+
+- `focus.ts` (`panelFocus`) picks what a panel focuses; tested in `tests/focus.test.mjs`. `Sheet` records who opened it while it first draws, since a field in it may take focus before effects run.
+
 ## 0.4.2
 
 - The README's pictures are retaken from WittyMediaServer 0.8.0-alpha.
@@ -16,7 +25,6 @@ What changed in WittyInk, newest first. What changed before it had a repository 
 ## 0.4.1
 
 - The first release on module API 5. The tag v0.4.0 was made before these build changes and was never published.
-
 
 - Built on WittyModule 0.5.4 and module API 5: its workflows and SDUI kit are WittyModule 0.5.4's.
 - **WittyInk 0.4.0: module API 5.** It carries `integration.json` (no hooks of its own: it is the kit the readers share, which the app loads before any reader that claims a format with the readers hook). Its exports, the bookshelf view and its pages are unchanged.
