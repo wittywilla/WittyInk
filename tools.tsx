@@ -78,8 +78,7 @@ export function useColorLabels() {
   const [labels, setLabels] = useState<Record<string, string>>(() => {
     let kept: Record<string, string> = {}
     try {
-      const v = JSON.parse(localStorage.getItem(LABELS_KEY) || 'null')
-      kept = v || JSON.parse(localStorage.getItem('wms.ereader') || '{}').labels || {} // from the first e-reader release
+      kept = JSON.parse(localStorage.getItem(LABELS_KEY) || 'null') || {}
     } catch { /* none */ }
     // The four named colours' meanings are also the profile's settings (WittyInk's sdui.json).
     const fromProfile = host?.settings?.get('wittyink') || {}
