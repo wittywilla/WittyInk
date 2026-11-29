@@ -3,7 +3,13 @@
 What changed in WittyInk, newest first. What changed before it had a repository of its own is in the
 [WittyMediaServer changelog](https://github.com/wittywilla/WittyMediaServer/blob/master/CHANGELOG.md).
 
-## Unreleased (0.9 line)
+## 0.5.0
+
+### What's new
+
+- **Made for WittyMediaServer 0.9.** Module API 6, built with WittyModule 0.6.0, for servers 0.9.0-alpha to 0.9.x. Servers 0.8.x keep the 0.4.x line.
+
+### Changed and fixed
 
 - **Colour meanings saved by the first e-reader release are no longer read** (#18): only this reader's own saved meanings and the profile's settings count.
 
@@ -14,7 +20,6 @@ What changed in WittyInk, newest first. What changed before it had a repository 
 ## 0.4.1
 
 - The first release on module API 5. The tag v0.4.0 was made before these build changes and was never published.
-
 
 - Built on WittyModule 0.5.4 and module API 5: its workflows and SDUI kit are WittyModule 0.5.4's.
 - **WittyInk 0.4.0: module API 5.** It carries `integration.json` (no hooks of its own: it is the kit the readers share, which the app loads before any reader that claims a format with the readers hook). Its exports, the bookshelf view and its pages are unchanged.
