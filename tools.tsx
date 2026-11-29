@@ -4,6 +4,7 @@ import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type
 import { HostContext, useHost, type Ann, type BookMeta } from './host'
 import { laterSaver } from './settings'
 import { IconClose } from './icons'
+import { panelFocus } from './focus'
 import { MARKER_COLORS } from './ink'
 
 export type { Ann } from './host'
@@ -77,8 +78,7 @@ export function useColorLabels() {
   const [labels, setLabels] = useState<Record<string, string>>(() => {
     let kept: Record<string, string> = {}
     try {
-      const v = JSON.parse(localStorage.getItem(LABELS_KEY) || 'null')
-      kept = v || JSON.parse(localStorage.getItem('wms.ereader') || '{}').labels || {} // from the first e-reader release
+      kept = JSON.parse(localStorage.getItem(LABELS_KEY) || 'null') || {}
     } catch { /* none */ }
     // The four named colours' meanings are also the profile's settings (WittyInk's sdui.json).
     const fromProfile = host?.settings?.get('wittyink') || {}
@@ -106,15 +106,30 @@ export function useColorLabels() {
 // The current entry (`.on`) is scrolled into view when it opens.
 export function Sheet({ title, actions, onClose, children }: { title: string; actions?: ReactNode; onClose: () => void; children: ReactNode }) {
   const body = useRef<HTMLDivElement | null>(null)
+  const panel = useRef<HTMLElement | null>(null)
+  // Who opened the panel, read while it first draws: a field in it (the search box) may take
+  // focus before any effect runs.
+  const opener = useRef(typeof document === 'undefined' ? null : (document.activeElement as HTMLElement | null))
   useEffect(() => { body.current?.querySelector('.on')?.scrollIntoView({ block: 'center' }) }, [title])
+  // Focus goes into the panel when it opens (focus.ts), unless something in it took it already,
+  // and back to where it was when it closes, so a keyboard or a remote never loses its place.
+  useEffect(() => {
+    const p = panel.current
+    const before = opener.current
+    if (p && !p.contains(document.activeElement)) panelFocus<HTMLElement>(p, body.current)?.focus({ preventScroll: true })
+    return () => {
+      const now = document.activeElement
+      if (before && before !== document.body && before.isConnected && (!now || now === document.body || p?.contains(now))) before.focus({ preventScroll: true })
+    }
+  }, [])
   return (
     <>
       <div className="rd-scrim" onClick={onClose} aria-hidden="true" />
-      <aside className="rd-panel" role="dialog" aria-label={title}>
+      <aside className="rd-panel" role="dialog" aria-label={title} ref={panel}>
         <header className="rd-panel-head">
           <h2>{title}</h2>
           {actions}
-          <button className="ibtn sm" onClick={onClose} aria-label="Close" title="Close (Esc)"><IconClose /></button>
+          <button className="ibtn sm" onClick={onClose} aria-label="Close" title={document.documentElement.classList.contains('tv-mode') ? 'Close' : 'Close (Esc)'}><IconClose /></button>
         </header>
         <div className="rd-panel-body" ref={body}>{children}</div>
       </aside>

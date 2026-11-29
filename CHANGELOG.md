@@ -11,7 +11,14 @@ What changed in WittyInk, newest first. What changed before it had a repository 
 
 ### Changed and fixed
 
+- **A reader's panel takes focus when it opens, and gives it back when it closes** (#16), in every reader that uses WittyInk: Contents starts on the chapter being read, the display settings on the choice in use, Search on its box; closing any of them (Search too, which used to drop focus to the page) returns to the button that opened it. A keyboard or TV remote never has to find its way into the panel or back.
+- **In TV mode** the panel's close button doesn't name the Esc key.
+- **Colour meanings saved by the first e-reader release are no longer read** (#18): only this reader's own saved meanings and the profile's settings count.
 - **The page slider shows a focus ring** when it is reached with Tab or a remote, like every other control (#20). Before, only its thumb glowed faintly. On a TV it is a 48-high target, like every control there.
+
+### Developer notes
+
+- `focus.ts` (`panelFocus`) picks what a panel focuses; tested in `tests/focus.test.mjs`. `Sheet` records who opened it while it first draws, since a field in it may take focus before effects run.
 
 ## 0.4.2
 

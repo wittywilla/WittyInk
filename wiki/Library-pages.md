@@ -1,7 +1,7 @@
 # Library pages and the bookshelf
 
 WittyInk carries the pages a WittyMediaServer shows for books, in its own `sdui.json`
-(the server's [module SDUI](https://github.com/wittywilla/WittyMediaServer/blob/master/docs/SDUI-MODULES.md)).
+(the server's [module SDUI](https://github.com/wittywilla/WittyMediaServer/blob/v0.9.0-alpha/docs/SDUI-MODULES.md)).
 Every reader needs WittyInk, so these pages come with whichever readers a server has.
 
 | Page | What it shows |
