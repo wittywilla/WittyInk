@@ -3,6 +3,10 @@
 What changed in WittyInk, newest first. What changed before it had a repository of its own is in the
 [WittyMediaServer changelog](https://github.com/wittywilla/WittyMediaServer/blob/master/CHANGELOG.md).
 
+## Unreleased (0.9 line)
+
+- **The page slider shows a focus ring** when it is reached with Tab or a remote, like every other control (#20). Before, only its thumb glowed faintly.
+
 ## 0.4.2
 
 - The README's pictures are retaken from WittyMediaServer 0.8.0-alpha.

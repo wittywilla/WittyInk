@@ -63,7 +63,7 @@
   box-shadow: 0 1px 4px rgba(0,0,0,.4), 0 0 0 0 var(--accent); transition: box-shadow .15s, transform .15s; }
 .rd-range::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
 .rd-range:hover::-webkit-slider-thumb { transform: scale(1.12); }
-.rd-range:focus-visible { outline: none; }
+.rd-range:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: 3px; border-radius: 6px; }
 .rd-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 1px 4px rgba(0,0,0,.4), 0 0 0 4px color-mix(in srgb, var(--accent) 45%, transparent); }
 .rd-range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 45%, transparent); }
 .rd-panel .rd-range { --track: var(--bg-4); }
