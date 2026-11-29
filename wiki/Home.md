@@ -35,5 +35,5 @@ The readers run in two apps:
 - [Styling](Styling): the classes and colours the readers expect, and `kit.css`.
 
 Development happens in [this repository](https://github.com/wittywilla/WittyInk). WittyInk is a
-module of [WittyMediaServer](https://github.com/wittywilla/WittyMediaServer) 0.8.0-alpha through
-0.8.x (module API 5). Licensed under AGPL-3.0-or-later.
+module of [WittyMediaServer](https://github.com/wittywilla/WittyMediaServer) 0.9.0-alpha through
+0.9.x (module API 6). Licensed under AGPL-3.0-or-later.
