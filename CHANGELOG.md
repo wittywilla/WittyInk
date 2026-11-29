@@ -3,6 +3,10 @@
 What changed in WittyInk, newest first. What changed before it had a repository of its own is in the
 [WittyMediaServer changelog](https://github.com/wittywilla/WittyMediaServer/blob/master/CHANGELOG.md).
 
+## Unreleased (0.9 line)
+
+- **Colour meanings saved by the first e-reader release are no longer read** (#18): only this reader's own saved meanings and the profile's settings count.
+
 ## 0.4.2
 
 - The README's pictures are retaken from WittyMediaServer 0.8.0-alpha.
