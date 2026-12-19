@@ -29,7 +29,7 @@ page is the host's native one with the host's own validation, and the readers' s
 three would drift apart, which is the first thing 0.9 users would call a regression.
 
 **Idle cost is nothing.** WittyInk has no `run: always` process. `main` is `on-demand` with `idleStop` 30 s, 16 MB and 0.1 CPU
-(`witty test` measures it; numbers in the report of the port), it starts when a reader opens a book (one `get`, answered from the
+(`witty test` at SDK `ac2013e` measured 1.7 MB idle, 1.8 MB at most, of 16 MB, 0 ms of CPU to start and 0.00% of a core idle), it starts when a reader opens a book (one `get`, answered from the
 host's own settings call) or a person changes a pen setting (one `put`), and stops half a minute later. It keeps no data of its own
 (no `data` capability, no database, no backup part). WittyInk's process never calls the network, a file or a library.
 
@@ -108,7 +108,7 @@ Formats from the `formats` source) and the two page-editor presets are 0.9's. No
 bookshelf cannot sort the Books grid by author or year as 0.9's did (an author is reached through the Authors tab, which lists
 authors in order); and a SearchBox on a library page opens the search page rather than narrowing the shelf as you type.
 
-## Tests: 0.9 to 0.10
+## Tests: 0.9 to 0.10 (52 in `npm test`, one of them skipped without `WITTY_SDK`; 11 in cargo)
 
 | 0.9 | 0.10 |
 |---|---|
