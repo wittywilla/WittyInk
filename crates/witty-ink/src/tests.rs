@@ -72,10 +72,10 @@ fn the_examples_of_the_contract_are_what_the_code_answers() {
         answer(&now),
         json!({ "values": { "pressure": false, "penOnly": false, "autoPen": true, "snap": true, "meaningYellow": "", "meaningGreen": "", "meaningBlue": "Question", "meaningPink": "" } })
     );
-    // The examples that witty test tries: a value that is not a choice, and a call for nobody.
+    // The example that witty test tries (it calls with no person, and an example must fit the request schema).
     let examples = contract["calls"][1]["examples"].as_array().unwrap();
     let tried: Vec<&Value> = examples.iter().map(|e| &e["problem"]["status"]).collect();
-    assert_eq!(tried, [400, 403]);
+    assert_eq!(tried, [403]);
 }
 
 #[test]

@@ -167,16 +167,6 @@
         {
           "request": {
             "values": {
-              "font": "serif"
-            }
-          },
-          "problem": {
-            "status": 400
-          }
-        },
-        {
-          "request": {
-            "values": {
               "pressure": false
             }
           },
