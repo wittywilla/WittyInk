@@ -9,6 +9,8 @@ import { UndoHistory } from './history'
 import { NAMED_COLORS, readLabels, withLabel } from './labels'
 import { IconClose } from './icons'
 import { panelFocus } from './focus'
+import { colourWords } from './colornames'
+import { roveKey } from './roving'
 import { MARKER_COLORS } from './inkmath'
 
 export type { Ann } from './host'
@@ -95,6 +97,7 @@ export function useColorLabels() {
 // A side panel (contents, notes, search, settings): a header with its title
 // and a close button, a body that scrolls, and a backdrop that closes it.
 // The current entry (`.on`) is scrolled into view when it opens.
+const FOCUS_SEL = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
 export function Sheet({ title, actions, onClose, children }: { title: string; actions?: ReactNode; onClose: () => void; children: ReactNode }) {
   const body = useRef<HTMLDivElement | null>(null)
   const panel = useRef<HTMLElement | null>(null)
@@ -116,7 +119,16 @@ export function Sheet({ title, actions, onClose, children }: { title: string; ac
   return (
     <>
       <div className="rd-scrim" onClick={onClose} aria-hidden="true" />
-      <aside className="rd-panel" role="dialog" aria-label={title} ref={panel}>
+      <aside className="rd-panel" role="dialog" aria-label={title} ref={panel} onKeyDown={(e) => {
+        if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); e.stopPropagation(); onClose() }
+        else if (e.key === 'Tab' && panel.current) { // the panel is a dialog: Tab stays inside it
+          const f = [...panel.current.querySelectorAll<HTMLElement>(FOCUS_SEL)].filter((x) => x.offsetParent !== null)
+          if (!f.length) return
+          const first = f[0], last = f[f.length - 1]
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+        }
+      }}>
         <header className="rd-panel-head">
           <h2>{title}</h2>
           {actions}
@@ -151,9 +163,9 @@ export function Range({ value, min, max, step, onChange, label, valueText, dir }
 
 export function Palette({ current, labels, onPick }: { current: string; labels: Record<string, string>; onPick: (c: string) => void }) {
   return (
-    <div className="ep-palette">
+    <div className="ep-palette" role="group" aria-label="Colours">
       {[...QUICK, ...MARKER_COLORS.filter((c) => !Object.values(NAMED).includes(c))].map((c) => (
-        <button key={c} className={'ep-dot' + (current === c ? ' on' : '')} style={{ background: fill(c, 0.9) }} title={labels[c] || c} aria-label={labels[c] || c} onClick={() => onPick(c)} />
+        <button key={c} className={'ep-dot' + (current === c ? ' on' : '')} style={{ background: fill(c, 0.9) }} title={labels[c] || colourWords(c)} aria-label={labels[c] || colourWords(c)} aria-pressed={current === c} onClick={() => onPick(c)} />
       ))}
       <input type="color" aria-label="Any colour" value={hex(current)} onChange={(e) => onPick(colorName(e.target.value))} />
     </div>
@@ -170,7 +182,7 @@ export function Define({ word, onClose }: { word: string; onClose: () => void })
     host.define(word).then((list) => setRes({ list })).catch((e) => setRes({ list: [], error: e.message }))
   }, [word]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div className="ep-define" role="dialog" aria-label={`Definition of ${word}`}>
+    <div className="ep-define" role="dialog" aria-label={`Definition of ${word}`} onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose() } }}>
       <div className="ep-head"><h3>{word}</h3><button className="ibtn sm" onClick={onClose} aria-label="Close"><IconClose /></button></div>
       {res.list === null && <div className="spinner" />}
       {res.list?.length === 0 && <p className="muted">{res.error || 'No definition found.'}</p>}
@@ -199,11 +211,15 @@ export async function exportNotes(host: Pick<ReaderHost, 'save' | 'toast'>, it: 
 // The notes panel: highlights, notes, bookmarks and handwriting, filtered by
 // kind, colour or text, with colour meanings. The reader shows it in a
 // Sheet, with Export in the header.
+/** How many notes are drawn at first; a book may hold twenty thousand, and the rest come on request. */
+export const NOTES_PAGE = 100
+
 export function NotesPanel({ anns, labels, setLabel, place, open, remove }: {
   anns: Ann[]; labels: Record<string, string>; setLabel: (c: string, v: string) => void
   place: (chapter: number) => string; open: (a: Ann) => void; remove: (a: Ann) => void
 }) {
   const [f, setF] = useState({ kind: 'all', color: '', text: '' })
+  const [limit, setLimit] = useState(NOTES_PAGE)
   const used = [...new Set(anns.filter((a) => a.kind === 'highlight').map((a) => a.color))]
   const shown = anns.filter((a) => {
     if (a.kind === 'ink') return false // listed per chapter below
@@ -215,16 +231,16 @@ export function NotesPanel({ anns, labels, setLabel, place, open, remove }: {
   return (
     <>
       <div className="rd-chips" role="radiogroup" aria-label="Show">{([['all', 'All'], ['highlight', 'Highlights'], ['note', 'Notes'], ['bookmark', 'Bookmarks'], ['ink', 'Handwriting']] as const).map(([v, l]) => (
-        <button key={v} role="radio" aria-checked={f.kind === v} className={f.kind === v ? 'active' : ''} onClick={() => setF({ ...f, kind: v })}>{l}</button>
+        <button key={v} role="radio" aria-checked={f.kind === v} className={f.kind === v ? 'active' : ''} onClick={() => { setF({ ...f, kind: v }); setLimit(NOTES_PAGE) }}>{l}</button>
       ))}</div>
-      <input className="input rd-search" type="search" value={f.text} onChange={(e) => setF({ ...f, text: e.target.value })} placeholder="Filter notes" aria-label="Filter notes" />
+      <input className="input rd-search" type="search" value={f.text} onChange={(e) => { setF({ ...f, text: e.target.value }); setLimit(NOTES_PAGE) }} placeholder="Filter notes" aria-label="Filter notes" />
       {used.length > 0 && (
         <details className="ep-labels">
           <summary>Colours{f.color ? ' (filtered)' : ''}</summary>
           <p className="muted small">Name what each colour means to you, like “Definition” or “Question”. Pick a colour to show only that one.</p>
           {used.map((c) => (
             <div key={c} className="ep-label">
-              <button className={'ep-dot' + (f.color === c ? ' on' : '')} style={{ background: fill(c, 0.9) }} aria-pressed={f.color === c} aria-label={`Only ${labels[c] || c}`} onClick={() => setF({ ...f, color: f.color === c ? '' : c })} />
+              <button className={'ep-dot' + (f.color === c ? ' on' : '')} style={{ background: fill(c, 0.9) }} aria-pressed={f.color === c} aria-label={`Only ${labels[c] || c}`} onClick={() => { setF({ ...f, color: f.color === c ? '' : c }); setLimit(NOTES_PAGE) }} />
               <input className="input" value={labels[c] || ''} placeholder="Name this colour" aria-label={`Meaning of ${c}`} onChange={(e) => setLabel(c, e.target.value)} />
             </div>
           ))}
@@ -237,7 +253,8 @@ export function NotesPanel({ anns, labels, setLabel, place, open, remove }: {
         </div>
       )}
       {anns.length > 0 && shown.length === 0 && !inkGroups.length && <p className="rd-empty">Nothing matches.</p>}
-      {shown.map((a) => (
+      {shown.length > 0 && <p className="sr-only" role="status" aria-live="polite">{shown.length} {shown.length === 1 ? 'note' : 'notes'}</p>}
+      {shown.slice(0, limit).map((a) => (
         <div key={a.id} className={'ep-ann kind-' + a.kind}>
           <button onClick={() => open(a)}>
             <span className="ep-kind" style={{ background: a.kind === 'highlight' ? fill(a.color, 0.85) : undefined }} />
@@ -247,9 +264,10 @@ export function NotesPanel({ anns, labels, setLabel, place, open, remove }: {
               {a.note && <span className="ep-note">{a.note}</span>}
             </span>
           </button>
-          <button className="ibtn sm ep-del" onClick={() => remove(a)} aria-label="Delete" title="Delete"><IconClose size={16} /></button>
+          <button className="ibtn sm ep-del" onClick={() => remove(a)} aria-label={`Delete ${a.kind === 'bookmark' ? 'bookmark' : a.note ? 'note' : 'highlight'}: ${(a.quote || a.note || place(a.chapter)).slice(0, 60).trim()}`} title="Delete"><IconClose size={16} /></button>
         </div>
       ))}
+      {shown.length > limit && <button className="btn sm ghost ep-more" onClick={() => setLimit(limit + NOTES_PAGE)}>Show {Math.min(NOTES_PAGE, shown.length - limit)} more ({(shown.length - limit).toLocaleString()} left)</button>}
       {inkGroups.map((c) => {
         const strokes = anns.filter((a) => a.kind === 'ink' && a.chapter === c)
         return (
@@ -295,8 +313,12 @@ export function SelectionBar({ x, y, y2 = y + 24, quote, labels, onHighlight, on
   const then = (f: () => void) => () => { f(); onClose() }
   const ref = useOnScreen<HTMLDivElement>([x, y, quote])
   return (
-    <div ref={ref} className="ep-pop" style={{ left: clampX(x, 210), top: y - 64 >= 64 ? y - 64 : Math.min(y2 + 12, window.innerHeight - 140) }} role="toolbar" aria-label="Selected text">
-      {QUICK.map((c) => <button key={c} className="ep-dot" style={{ background: fill(c, 0.9) }} onClick={() => onHighlight(c)} title={labels[c] || c} aria-label={`Highlight ${labels[c] || c}`} />)}
+    <div ref={ref} className="ep-pop" style={{ left: clampX(x, 210), top: y - 64 >= 64 ? y - 64 : Math.min(y2 + 12, window.innerHeight - 140) }} role="toolbar" aria-label="Selected text"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose() }
+        else if (ref.current && roveKey(ref.current, e.key)) e.preventDefault()
+      }}>
+      {QUICK.map((c) => <button key={c} className="ep-dot" style={{ background: fill(c, 0.9) }} onClick={() => onHighlight(c)} title={labels[c] || colourWords(c)} aria-label={`Highlight ${labels[c] || colourWords(c)}`} />)}
       <button className={'ep-dot more' + (more ? ' on' : '')} onClick={() => setMore(!more)} aria-expanded={more} aria-label="More colours" title="More colours" />
       <span className="ep-sep" />
       <button onClick={onNote}>Note</button>
@@ -318,7 +340,7 @@ export function HighlightEditor({ ann, x, y, labels, onColor, onNote, onCite, on
   const { toast } = useHost()
   const ref = useOnScreen<HTMLDivElement>([x, y])
   return (
-    <div ref={ref} className="ep-pop ep-edit" style={{ left: clampX(x, 182), top: Math.max(64, Math.min(y + 10, window.innerHeight - 300)) }} role="dialog" aria-label="Highlight">
+    <div ref={ref} className="ep-pop ep-edit" style={{ left: clampX(x, 182), top: Math.max(64, Math.min(y + 10, window.innerHeight - 300)) }} role="dialog" aria-label="Highlight" onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onDone() } }}>
       <Palette current={ann.color} labels={labels} onPick={onColor} />
       {labels[ann.color] && <div className="ep-label-name">{labels[ann.color]}</div>}
       <textarea className="input" rows={4} placeholder="Add a note…" defaultValue={ann.note} autoFocus

@@ -249,3 +249,7 @@ html.tv-mode .rd-range { height: 48px; }
 @media (forced-colors: active) { .ink-swatch, .ep-dot { forced-color-adjust: none; } }
 /* A remote or keyboard reaches the toolbars without a pointer to bring them up. */
 .reader-bar.hidden:focus-within, .reader-foot.hidden:focus-within { opacity: 1; pointer-events: auto; transform: none; }
+
+/* Read to a screen reader and not drawn. */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.ep-more { display: block; margin: 8px auto 16px; }
