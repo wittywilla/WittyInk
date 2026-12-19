@@ -13,7 +13,13 @@ fn a_put_asks_for_what_it_may() {
 
 #[test]
 fn a_put_that_is_wrong_is_refused_whole() {
-    for bad in [json!({}), json!({ "values": {} }), json!({ "values": { "font": "serif" } }), json!({ "values": { "snap": 1 } }), json!({ "values": { "snap": true, "meaningPink": "x".repeat(41) } })] {
+    for bad in [
+        json!({}),
+        json!({ "values": {} }),
+        json!({ "values": { "font": "serif" } }),
+        json!({ "values": { "snap": 1 } }),
+        json!({ "values": { "snap": true, "meaningPink": "x".repeat(41) } }),
+    ] {
         let p = wanted(&bad).unwrap_err();
         assert_eq!((p.status, p.code.as_str()), (400, "INK400"), "{bad}");
     }

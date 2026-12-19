@@ -74,7 +74,8 @@ fn the_examples_of_the_contract_are_what_the_code_answers() {
 
 #[test]
 fn what_a_person_chose_is_kept_over_the_defaults() {
-    let v = complete(&values(json!({ "pressure": false, "meaningBlue": "  Question ", "penOnly": "yes", "font": "serif", "meaningPink": 7 })));
+    let v =
+        complete(&values(json!({ "pressure": false, "meaningBlue": "  Question ", "penOnly": "yes", "font": "serif", "meaningPink": 7 })));
     assert_eq!(v["pressure"], false);
     assert_eq!(v["penOnly"], false, "a value of the wrong kind is the default");
     assert_eq!(v["meaningBlue"], "Question");
@@ -86,7 +87,10 @@ fn what_a_person_chose_is_kept_over_the_defaults() {
 #[test]
 fn a_put_is_all_or_nothing() {
     assert!(clean(&Values::new()).is_err());
-    assert_eq!(clean(&values(json!({ "snap": false, "meaningGreen": " Definition " }))).unwrap(), values(json!({ "snap": false, "meaningGreen": "Definition" })));
+    assert_eq!(
+        clean(&values(json!({ "snap": false, "meaningGreen": " Definition " }))).unwrap(),
+        values(json!({ "snap": false, "meaningGreen": "Definition" }))
+    );
     assert_eq!(clean(&values(json!({ "meaningGreen": "" }))).unwrap()["meaningGreen"], "", "an empty meaning clears it");
     assert!(clean(&values(json!({ "snap": true, "pressure": 1 }))).unwrap_err().contains("pressure"));
     assert!(clean(&values(json!({ "font": "serif" }))).unwrap_err().contains("font"));
