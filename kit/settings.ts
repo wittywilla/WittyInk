@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 WittyWilla and contributors
 
-// Reading a module's settings (ReaderHost.settings) with care, since they come from a server,
+// Reading the reader settings (ReaderHost.settings) with care, since they come from a server,
 // and saving changes made in a reader a moment after the last one, not on every step of a slider.
 
 /** One of the choices, or the fallback. */
@@ -27,3 +27,11 @@ export function laterSaver(save: ((values: Record<string, unknown>) => void) | u
     timer = setTimeout(() => { timer = null; const v = latest; latest = {}; save(v) }, wait)
   }
 }
+
+/**
+ * The settings of the study tools, the same for every reader (WittyInk's settings.json, and the
+ * `reader.ink` shared feature that carries them between the reader modules). A reader's own
+ * choices (font, layout) are other keys of the same `/reader/settings` object.
+ */
+export const INK_SETTING_KEYS = ['pressure', 'penOnly', 'autoPen', 'snap', 'meaningYellow', 'meaningGreen', 'meaningBlue', 'meaningPink'] as const
+export type InkSettingKey = (typeof INK_SETTING_KEYS)[number]

@@ -1,13 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 WittyWilla and contributors
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { HostContext, useHost, type Ann, type BookMeta } from './host'
+import type { Ann, BookMeta, ReaderHost } from './host'
+import { notesMarkdown } from './notes'
+import { HostContext, useHost } from './context'
 import { laterSaver } from './settings'
+import { UndoHistory } from './history'
+import { NAMED_COLORS, readLabels, withLabel } from './labels'
 import { IconClose } from './icons'
 import { panelFocus } from './focus'
-import { MARKER_COLORS } from './ink'
+import { MARKER_COLORS } from './inkmath'
 
 export type { Ann } from './host'
+export { cite, notesMarkdown } from './notes'
 
 // What the EPUB and PDF readers share: the account's annotations with undo,
 // highlight colours and their meanings, the notes panel, definitions,
@@ -15,7 +20,7 @@ export type { Ann } from './host'
 // page in a PDF.
 
 export const NAMED: Record<string, string> = { yellow: '#ffd60a', green: '#34c759', blue: '#0a84ff', pink: '#ff375f' }
-export const QUICK = ['yellow', 'green', 'blue', 'pink']
+export const QUICK: string[] = [...NAMED_COLORS]
 export const hex = (c: string) => NAMED[c] || c || NAMED.yellow
 // One name per colour, so labels and filters treat #ffd60a and "yellow" alike.
 export const colorName = (c: string) => Object.keys(NAMED).find((k) => NAMED[k] === c.toLowerCase()) || c
@@ -37,8 +42,7 @@ export function useAnnotations() {
   const toast = host.toast
   const [anns, setAnns] = useState<Ann[]>([])
   const [, setHistory] = useState(0)
-  const undoStack = useRef<Op[]>([])
-  const redoStack = useRef<Op[]>([])
+  const history = useRef(new UndoHistory<Op>())
   useEffect(() => { host.annotations.list().then(setAnns).catch(() => {}) }, [host.key]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const create = async (a: Partial<Ann>): Promise<Ann | null> => {
@@ -51,7 +55,7 @@ export function useAnnotations() {
   const update = async (a: Ann, patch: Partial<Ann>) => {
     try { await host.annotations.update(a, patch); setAnns((x) => x.map((y) => (y.id === a.id ? { ...y, ...patch } : y))) } catch (e: any) { toast(e.message) }
   }
-  const record = (op: Op) => { undoStack.current = [...undoStack.current.slice(-199), op]; redoStack.current = []; setHistory((h) => h + 1) }
+  const record = (op: Op) => { history.current.push(op); setHistory((h) => h + 1) }
   const remove = async (a: Ann, undoable = true) => {
     setAnns((x) => x.filter((y) => y.id !== a.id))
     try { await host.annotations.remove(a); if (undoable) record({ kind: 'del', ann: a }) } catch (e: any) { toast(e.message); setAnns((x) => [...x, a].sort(byPos)) }
@@ -63,37 +67,24 @@ export function useAnnotations() {
     if ((op.kind === 'add') !== reverse) { const n = await create(op.ann); if (n) op.ann = n }
     else await remove(op.ann, false)
   }
-  const undo = async () => { const op = undoStack.current.pop(); if (!op) return; await apply(op, true); redoStack.current.push(op); setHistory((h) => h + 1) }
-  const redo = async () => { const op = redoStack.current.pop(); if (!op) return; await apply(op, false); undoStack.current.push(op); setHistory((h) => h + 1) }
-  return { anns, create, add, update, remove, undo, redo, canUndo: undoStack.current.length > 0, canRedo: redoStack.current.length > 0 }
+  const undo = async () => { const op = history.current.undo(); if (!op) return; await apply(op, true); setHistory((h) => h + 1) }
+  const redo = async () => { const op = history.current.redo(); if (!op) return; await apply(op, false); setHistory((h) => h + 1) }
+  return { anns, create, add, update, remove, undo, redo, canUndo: history.current.canUndo, canRedo: history.current.canRedo }
 }
 
 // ---------------------------------------------------------------- labels
 
-const LABELS_KEY = 'wms.reader.labels'
 // What each highlight colour means to the reader ("Definition", "Question"…),
-// the same in every book.
+// the same in every book: kept on this device, and for the four named colours
+// the person's settings (WittyInk's settings.json) too.
 export function useColorLabels() {
   const host = useContext(HostContext)
-  const [labels, setLabels] = useState<Record<string, string>>(() => {
-    let kept: Record<string, string> = {}
-    try {
-      kept = JSON.parse(localStorage.getItem(LABELS_KEY) || 'null') || {}
-    } catch { /* none */ }
-    // The four named colours' meanings are also the profile's settings (WittyInk's sdui.json).
-    const fromProfile = host?.settings?.get('wittyink') || {}
-    for (const c of QUICK) {
-      const v = fromProfile['meaning' + c[0].toUpperCase() + c.slice(1)]
-      if (typeof v === 'string') { if (v.trim()) kept[c] = v.trim().slice(0, 40); else delete kept[c] }
-    }
-    return kept
-  })
-  const save = useMemo(() => laterSaver(host?.settings ? (v) => host.settings!.save('wittyink', v) : undefined), [host])
+  const [labels, setLabels] = useState<Record<string, string>>(() => readLabels(host?.local.get('labels'), host?.settings.get()))
+  const save = useMemo(() => laterSaver(host ? (v) => host.settings.save(v) : undefined), [host])
   const set = (color: string, label: string) => setLabels((cur) => {
-    const n = { ...cur, [color]: label }
-    if (!label) delete n[color]
-    try { localStorage.setItem(LABELS_KEY, JSON.stringify(n)) } catch { /* ignore */ }
-    if (QUICK.includes(color)) save({ ['meaning' + color[0].toUpperCase() + color.slice(1)]: label.slice(0, 40) })
+    const { labels: n, setting } = withLabel(cur, color, label)
+    host?.local.set('labels', n)
+    if (setting) save(setting)
     return n
   })
   return [labels, set] as const
@@ -193,35 +184,16 @@ export function Define({ word, onClose }: { word: string; onClose: () => void })
           ))}
         </div>
       ))}
-      <a className="ep-more-link" href={`https://en.wiktionary.org/wiki/${encodeURIComponent(word)}`} target="_blank" rel="noreferrer">More on Wiktionary ↗</a>
+      <button className="ep-more-link" onClick={() => void host.open(`https://en.wiktionary.org/wiki/${encodeURIComponent(word)}`)}>More on Wiktionary ↗</button>
     </div>
   )
 }
 
-// "Quote" (Author, Title (Year), place) — place is a chapter or "p. 12".
-export function cite(it: BookMeta, quote: string, place: string) {
-  return `“${quote.trim().replace(/\s+/g, ' ')}” (${[it.author, `${it.title}${it.year ? ` (${it.year})` : ''}`, place].filter(Boolean).join(', ')})`
-}
-
-// Notes as Markdown, grouped by chapter or page.
-export function exportNotes(it: BookMeta, anns: Ann[], labels: Record<string, string>, heading: (c: number) => string) {
-  const lines = [`# ${it.title}`, it.author ? `*${it.author}*` : '', '']
-  let last = -1
-  for (const a of anns.filter((x) => x.kind !== 'ink')) {
-    if (a.chapter !== last) { lines.push(`## ${heading(a.chapter)}`, ''); last = a.chapter }
-    if (a.kind === 'bookmark') lines.push(`- Bookmark: ${a.quote}…`)
-    else lines.push(`> ${a.quote.replace(/\s+/g, ' ').trim()}`, ...(labels[a.color] ? ['', `— **${labels[a.color]}**`] : []))
-    if (a.note) lines.push('', a.note)
-    lines.push('')
-  }
-  const strokes = anns.filter((x) => x.kind === 'ink').length
-  if (strokes) lines.push(`*${strokes} handwritten strokes are kept in the reader.*`)
-  const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/markdown' }))
-  const link = document.createElement('a')
-  link.href = url
-  link.download = `${it.title} - notes.md`
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
+/** Saves the notes as a Markdown file through the app (the view can't download by itself). */
+export async function exportNotes(host: Pick<ReaderHost, 'save' | 'toast'>, it: BookMeta, anns: Ann[], labels: Record<string, string>, heading: (c: number) => string) {
+  const name = `${it.title.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').trim() || 'Book'} - notes.md`
+  const saved = await host.save({ name, type: 'text/markdown', data: notesMarkdown(it, anns, labels, heading) }).catch(() => false)
+  if (!saved) host.toast('The notes could not be saved here')
 }
 
 // The notes panel: highlights, notes, bookmarks and handwriting, filtered by
@@ -317,7 +289,8 @@ export function SelectionBar({ x, y, y2 = y + 24, quote, labels, onHighlight, on
   x: number; y: number; y2?: number; quote: string; labels: Record<string, string>; onHighlight: (c: string) => void; onNote: () => void
   onDefine?: (w: string) => void; onCite: () => void; onSearch: (q: string) => void; onRead?: () => void; onClose: () => void
 }) {
-  const { toast } = useHost()
+  const host = useHost()
+  const { toast } = host
   const [more, setMore] = useState(false)
   const then = (f: () => void) => () => { f(); onClose() }
   const ref = useOnScreen<HTMLDivElement>([x, y, quote])
@@ -328,7 +301,7 @@ export function SelectionBar({ x, y, y2 = y + 24, quote, labels, onHighlight, on
       <span className="ep-sep" />
       <button onClick={onNote}>Note</button>
       {onDefine && quote.trim().split(/\s+/).length <= 3 && <button onClick={then(() => onDefine(quote.trim()))}>Define</button>}
-      <button onClick={then(() => { navigator.clipboard?.writeText(quote); toast('Copied') })}>Copy</button>
+      <button onClick={then(() => { void host.copy(quote).then((ok) => { if (ok) toast('Copied') }) })}>Copy</button>
       <button onClick={then(() => { onCite(); toast('Copied with citation') })} title="Copy with author, title and place">Cite</button>
       <button onClick={then(() => onSearch(quote.trim().slice(0, 80)))}>Search</button>
       {onRead && <button onClick={then(onRead)}>Read aloud</button>}

@@ -16,15 +16,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// WittyInk: what the WittyEbook, WittyPDF and WittyComics readers share. The
-// host interface, annotations with undo, highlight colours and their
+// WittyInk's kit: what the WittyEbook, WittyPDF and WittyComics readers share. The
+// reader host adapter, annotations with undo, highlight colours and their
 // meanings, the notes panel, definitions, citations, and handwriting with pen
 // pressure (pen, pencil, highlighter, eraser).
 import './reader.css'
 
 export * from './host'
+export * from './context'
+export * from './history'
+export * from './labels'
 export * from './icons'
 export * from './ink'
 export * from './tools'
-export * from './shelf'
 export * from './settings'

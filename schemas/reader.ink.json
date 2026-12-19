@@ -1,0 +1,190 @@
+{
+  "$schema": "https://schemas.wittymediaserver.com/module/7/feature.json",
+  "name": "reader.ink",
+  "title": "Study tools of the readers",
+  "version": "1.0.0",
+  "calls": [
+    {
+      "name": "get",
+      "summary": "What the person has chosen for handwriting and for what each highlight colour means, defaults where they chose nothing.",
+      "request": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "response": {
+        "type": "object",
+        "required": [
+          "values"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "values": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "pressure": {
+                "type": "boolean"
+              },
+              "penOnly": {
+                "type": "boolean"
+              },
+              "autoPen": {
+                "type": "boolean"
+              },
+              "snap": {
+                "type": "boolean"
+              },
+              "meaningYellow": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "meaningGreen": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "meaningBlue": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "meaningPink": {
+                "type": "string",
+                "maxLength": 40
+              }
+            }
+          }
+        }
+      },
+      "examples": [
+        {
+          "request": {},
+          "response": {
+            "values": {
+              "pressure": true,
+              "penOnly": false,
+              "autoPen": true,
+              "snap": true,
+              "meaningYellow": "",
+              "meaningGreen": "",
+              "meaningBlue": "",
+              "meaningPink": ""
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "put",
+      "summary": "Keeps some of the person's choices, and answers what they have now. A value that is not one of the choices refuses the whole call; an empty meaning clears it.",
+      "request": {
+        "type": "object",
+        "required": [
+          "values"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "values": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "pressure": {
+                "type": "boolean"
+              },
+              "penOnly": {
+                "type": "boolean"
+              },
+              "autoPen": {
+                "type": "boolean"
+              },
+              "snap": {
+                "type": "boolean"
+              },
+              "meaningYellow": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "meaningGreen": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "meaningBlue": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "meaningPink": {
+                "type": "string",
+                "maxLength": 40
+              }
+            },
+            "minProperties": 1
+          }
+        }
+      },
+      "response": {
+        "type": "object",
+        "required": [
+          "values"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "values": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "pressure": {
+                "type": "boolean"
+              },
+              "penOnly": {
+                "type": "boolean"
+              },
+              "autoPen": {
+                "type": "boolean"
+              },
+              "snap": {
+                "type": "boolean"
+              },
+              "meaningYellow": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "meaningGreen": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "meaningBlue": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "meaningPink": {
+                "type": "string",
+                "maxLength": 40
+              }
+            }
+          }
+        }
+      },
+      "examples": [
+        {
+          "request": {
+            "values": {
+              "pressure": false,
+              "meaningBlue": "Question"
+            }
+          },
+          "response": {
+            "values": {
+              "pressure": false,
+              "penOnly": false,
+              "autoPen": true,
+              "snap": true,
+              "meaningYellow": "",
+              "meaningGreen": "",
+              "meaningBlue": "Question",
+              "meaningPink": ""
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
