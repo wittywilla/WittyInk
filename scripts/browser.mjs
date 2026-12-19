@@ -34,7 +34,7 @@ await build({
 })
 const THEME = ':root{--surface:#14161c;--surface-raised:#1d2028;--text:#f2f3f7;--text-muted:#b4b8c6;--accent:#6ea8ff;--on-accent:#08111f;--border:#3a3e4c;--field:#232630;--danger:#ff6b6b;--focus:#6ea8ff;--rd-fg:#f2f3f7}'
 const files = {
-  '/': ['text/html', `<!doctype html><meta charset="utf-8"><title>kit</title><style>${THEME}</style><link rel="stylesheet" href="/app.css"><div id="root" style="position:relative;height:100vh"></div><script type="module" src="/app.js"></script>`],
+  '/': ['text/html', `<!doctype html><meta charset="utf-8"><title>kit</title><link rel="icon" href="data:,"><style>${THEME}</style><link rel="stylesheet" href="/app.css"><div id="root" style="position:relative;height:100vh"></div><script type="module" src="/app.js"></script>`],
   '/app.js': ['text/javascript', readFileSync(join(out, 'app.js'))],
   '/app.css': ['text/css', readFileSync(join(out, 'app.css'))],
 }
