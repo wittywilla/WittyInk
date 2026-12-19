@@ -43,8 +43,6 @@ test('the manifest provides reader.ink and runs one process, only when a reader 
   assert.deepEqual(manifest.permissions[0].features, ['reader.ink'])
   assert.equal(manifest.views, undefined, 'the bookshelf is screens, not a web view')
   for (const f of [manifest.settings, ...manifest.ui.documents, manifest.provides[0].contract, manifest.description]) assert.ok(existsSync(join(root, f)), f)
-  // No file of the 0.9 module is left.
-  for (const f of ['module.json', 'integration.json', 'sdui.json']) assert.ok(!existsSync(join(root, f)), f)
 })
 
 test('the settings are the kit\'s study tools, each the person\'s own, on the page the manifest names', () => {

@@ -20,7 +20,9 @@ import { laterSaver } from './settings'
 import type { ReaderHost } from './host'
 import { centerline, INK_COLORS, MARKER_COLORS, outline, type DrawTool, type Stroke, type Tool } from './inkmath'
 import { readInk, toKept, inkSettingsOf, type InkPrefs } from './inkprefs'
-import { memo, useState, type ReactNode } from 'react'
+import { memo, useRef, useState, type ReactNode } from 'react'
+import { colourWords } from './colornames'
+import { roveKey } from './roving'
 import { IconEraser, IconMarker, IconMore, IconPen, IconPencil, IconRedo, IconUndo } from './icons'
 
 export * from './inkmath'
@@ -79,6 +81,9 @@ export function InkBar({ p, set, undo, redo, canUndo, canRedo, done, extra }: {
   p: InkPrefs; set: (v: Partial<InkPrefs>) => void; undo: () => void; redo: () => void; canUndo: boolean; canRedo: boolean; done: () => void; extra?: React.ReactNode
 }) {
   const [open, setOpen] = useState<null | 'color' | 'more'>(null)
+  const bar = useRef<HTMLDivElement | null>(null)
+  const swatch = useRef<HTMLButtonElement | null>(null)
+  const moreBtn = useRef<HTMLButtonElement | null>(null)
   const t: DrawTool = p.tool === 'eraser' ? 'pen' : p.tool
   const color = p.color[t]
   const pick = (c: string) => {
@@ -87,14 +92,22 @@ export function InkBar({ p, set, undo, redo, canUndo, canRedo, done, extra }: {
   }
   const palette = t === 'marker' ? MARKER_COLORS : INK_COLORS
   return (
-    <div className="ink-bar" role="toolbar" aria-label="Handwriting tools" onPointerDown={(e) => e.stopPropagation()}>
+    <div className="ink-bar" role="toolbar" aria-label="Handwriting tools" ref={bar} onPointerDown={(e) => e.stopPropagation()}
+      onKeyDown={(e) => {
+        const tag = (e.target as HTMLElement).tagName
+        if (e.key === 'Escape' && open) { e.preventDefault(); e.stopPropagation(); const back = open === 'color' ? swatch.current : moreBtn.current; setOpen(null); back?.focus() }
+        else if (!(e.target as HTMLElement).closest('.ink-pop') && tag !== 'INPUT' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Home' || e.key === 'End')) {
+          const row = bar.current?.querySelector<HTMLElement>('.ink-row')
+          if (row && roveKey(row, e.key)) e.preventDefault()
+        }
+      }}>
       <div className="ink-row">
         {TOOLS.map(([v, icon, label]) => (
           <button key={v} className={'ink-tool' + (p.tool === v ? ' on' : '')} aria-pressed={p.tool === v} title={`${label}${v === 'eraser' ? ' (e)' : ''}`} aria-label={label} onClick={() => set({ tool: v })}>{icon}</button>
         ))}
         <span className="ink-sep" />
-        <button className="ink-swatch" style={{ background: color }} aria-label={`Colour ${color}`} aria-expanded={open === 'color'} title="Colour" onClick={() => setOpen(open === 'color' ? null : 'color')} />
-        {p.recent.filter((c) => c !== color).slice(0, 4).map((c) => <button key={c} className="ink-swatch sm" style={{ background: c }} aria-label={`Colour ${c}`} onClick={() => pick(c)} />)}
+        <button ref={swatch} className="ink-swatch" style={{ background: color }} aria-label={`Colour: ${colourWords(color)}`} aria-haspopup="true" aria-expanded={open === 'color'} title="Colour" onClick={() => setOpen(open === 'color' ? null : 'color')} />
+        {p.recent.filter((c) => c !== color).slice(0, 4).map((c) => <button key={c} className="ink-swatch sm" style={{ background: c }} aria-label={`Colour: ${colourWords(c)}`} title={colourWords(c)} onClick={() => pick(c)} />)}
         <span className="ink-sep" />
         <div className="ink-sizes" role="radiogroup" aria-label="Thickness">
           {SIZES[t].map((s) => (
@@ -106,15 +119,15 @@ export function InkBar({ p, set, undo, redo, canUndo, canRedo, done, extra }: {
         <span className="ink-sep" />
         <button className="ink-tool" onClick={undo} disabled={!canUndo} aria-label="Undo" title="Undo (Ctrl+Z)"><IconUndo /></button>
         <button className="ink-tool" onClick={redo} disabled={!canRedo} aria-label="Redo" title="Redo (Ctrl+Y)"><IconRedo /></button>
-        <button className={'ink-tool' + (open === 'more' ? ' on' : '')} onClick={() => setOpen(open === 'more' ? null : 'more')} aria-expanded={open === 'more'} aria-label="Pen settings" title="Pen settings"><IconMore /></button>
+        <button ref={moreBtn} className={'ink-tool' + (open === 'more' ? ' on' : '')} aria-haspopup="true" onClick={() => setOpen(open === 'more' ? null : 'more')} aria-expanded={open === 'more'} aria-label="Pen settings" title="Pen settings"><IconMore /></button>
         {extra}
         <span className="ink-sep" />
         <button className="btn sm primary ink-done" onClick={done}>Done</button>
       </div>
       {open === 'color' && (
         <div className="ink-pop">
-          <div className="ink-grid">{palette.map((c) => <button key={c} className={'ink-swatch' + (c === color ? ' on' : '')} style={{ background: c }} aria-label={c} onClick={() => pick(c)} />)}</div>
-          {t !== 'marker' && <div className="ink-grid">{MARKER_COLORS.slice(0, 6).map((c) => <button key={c} className="ink-swatch" style={{ background: c }} aria-label={c} onClick={() => pick(c)} />)}</div>}
+          <div className="ink-grid" role="group" aria-label="Colours">{palette.map((c) => <button key={c} className={'ink-swatch' + (c === color ? ' on' : '')} style={{ background: c }} aria-label={colourWords(c)} title={colourWords(c)} aria-pressed={c === color} onClick={() => pick(c)} />)}</div>
+          {t !== 'marker' && <div className="ink-grid">{MARKER_COLORS.slice(0, 6).map((c) => <button key={c} className="ink-swatch" style={{ background: c }} aria-label={colourWords(c)} title={colourWords(c)} onClick={() => pick(c)} />)}</div>}
           <label className="ink-field">Any colour <input type="color" value={color} onChange={(e) => pick(e.target.value)} /></label>
         </div>
       )}

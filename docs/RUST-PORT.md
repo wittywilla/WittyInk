@@ -123,7 +123,18 @@ authors in order); and a SearchBox on a library page opens the search page rathe
 
 ## Not built here, and why
 
-- The React components (`InkBar`, `NotesPanel`, `SelectionBar`, `Sheet`, ...) moved unchanged apart from the host calls above; they have no
-  browser test in this repository. Each reader's own browser check (WittyEbook, WittyComics, WittyPDF) is where they are drawn.
+- The React components (`InkBar`, `NotesPanel`, `SelectionBar`, `Sheet`, ...) are drawn in a real browser by `scripts/browser.mjs` (`npm run browser`, needs Chrome: set `CHROME`); each reader's own browser check still draws them in the book.
 - `book: true` and the book routes are the readers' (Ebook, Comics), not WittyInk's: WittyInk reads no book.
 - Read aloud is the readers' (`speechSynthesis`), reached through the `onRead` prop of the kit's selection bar.
+
+## Beyond the port (0.10 improvements)
+
+- **Browser tests for the kit's UI** (`scripts/browser.mjs`, `tests/browser/harness.tsx`): InkBar, Sheet, NotesPanel and SelectionBar are drawn in headless Chrome over a made-up reader host and used with real key presses: roles and names, tool choice, the settings, Tab kept inside a panel, Escape, focus given back, 250 notes drawn a hundred at a time, delete buttons that name their note, the selection bar's buttons and keys.
+- **Colours in words** (`kit/colornames.ts`, `tests/colornames.test.mjs`): "dark blue", not "#0a2a7a", in every swatch's name and tooltip, for any colour the person picks.
+- **Arrow keys in toolbars** (`kit/roving.ts`, `tests/roving.test.mjs`): the ink bar and the selection bar; Escape closes a pop-up and gives focus back; Sheet closes on Escape and keeps Tab inside; the definition and highlight pop-ups close on Escape.
+- **Long books:** the notes panel draws 100 notes and a "Show more" button; filtering starts again from the first hundred; the count is in a live region.
+- `release` builds use `opt-level = 3`.
+
+Removed with the rule that 0.10 reads nothing of 0.9: the test that no 0.9 file is left. The kit holds no code that reads 0.9 data (its device keys `ink` and `labels` are 0.10's own).
+
+Gaps in the host or SDK, not worked around: the FilterBar's `sorts` have no author or year; a SearchBox on a library page opens the search page and does not narrow the shelf in place; `witty test` calls a feature's examples with no person, so a successful `put` of `reader.ink` is covered by Rust tests only.

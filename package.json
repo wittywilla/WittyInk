@@ -16,7 +16,8 @@
   ],
   "scripts": {
     "build": "tsc --noEmit -p tsconfig.json",
-    "test": "node --experimental-strip-types --test \"tests/*.test.mjs\""
+    "test": "node --experimental-strip-types --test \"tests/*.test.mjs\"",
+    "browser": "node scripts/browser.mjs"
   },
   "repository": "github:wittywilla/WittyInk",
   "peerDependencies": {
@@ -29,7 +30,10 @@
   },
   "devDependencies": {
     "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "esbuild": "^0.28.2",
     "react": "^19.0.0",
+    "react-dom": "^19.0.0",
     "typescript": "^5.9.0"
   }
 }
