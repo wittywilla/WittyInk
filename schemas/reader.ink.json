@@ -6,7 +6,7 @@
   "calls": [
     {
       "name": "get",
-      "summary": "What the person has chosen for handwriting and for what each highlight colour means, defaults where they chose nothing.",
+      "summary": "The person's handwriting and highlight choices, with the defaults where they chose nothing.",
       "request": {
         "type": "object",
         "additionalProperties": false,
@@ -75,7 +75,7 @@
     },
     {
       "name": "put",
-      "summary": "Keeps some of the person's choices, and answers what they have now ({\"values\": all eight}). A value that is not one of the choices refuses the whole call with 400; an empty meaning clears it. It changes a person's own settings, so a call that acts for nobody is refused with 403 (WM4003).",
+      "summary": "Keeps some of the person's choices, all or none, and answers all eight. A call that acts for nobody is refused (403).",
       "request": {
         "type": "object",
         "required": [
