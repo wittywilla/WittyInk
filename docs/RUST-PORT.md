@@ -116,10 +116,10 @@ authors in order); and a SearchBox on a library page opens the search page rathe
 | `tests/shelf.test.mjs` (the shelf's order, filters and groups) | the host's `books` source sorts and groups now; `tests/module.test.mjs` checks the page asks for them (format, reading, title, added, series, author) |
 | | `tests/adapter.test.mjs` (10): operation ids, annotations, settings read/merge/queue/16 KB, define only with a dictionary, local keys, copy/open/save |
 | | `tests/inkmath.test.mjs` (6), `tests/inkprefs.test.mjs` (6), `tests/history.test.mjs` (3), `tests/labels.test.mjs` (4), `tests/notes.test.mjs` (3), `tests/settings.test.mjs` (5) |
-| | `tests/module.test.mjs` (11): manifest, settings, contract, page structure; with `WITTY_SDK=<WittyModule checkout>` also the catalogue |
+| | `tests/module.test.mjs` (11, one of them runs only with `WITTY_SDK=<WittyModule checkout>`, the catalogue): manifest, settings, contract, page structure |
 | | `crates/witty-ink` `tests` (8): keys and defaults equal `settings.json`, the contract equals the manifest and its examples are what the code answers, `clean` all-or-nothing, `split`, `fetch`/`store` answers |
 | | `crates/wittyink` `tests` (3): what a `put` may ask, refusal whole, manifest agrees |
-| | `witty check --strict` and `witty test` on the build machine (the contract's examples are tried against the program) |
+| | `witty check --strict` and `witty test` on the build machine: the program starts, idles at 1.7 MB and 0.00% of a core, and answers every example of the contract (`get`; `put` with a value that is not a choice, 400, and with nobody to keep it for, 403 WM4003: `witty test` calls with no person, so a successful `put` is covered by the Rust tests instead) |
 
 ## Not built here, and why
 

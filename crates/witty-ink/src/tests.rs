@@ -65,11 +65,17 @@ fn the_examples_of_the_contract_are_what_the_code_answers() {
     let contract = json_of(CONTRACT);
     let get = &contract["calls"][0]["examples"][0];
     assert_eq!(answer(&complete(&Values::new())), get["response"]);
-    let put = &contract["calls"][1]["examples"][0];
-    let sent = values_of(&put["request"]).unwrap();
+    // A put answers with every choice, the ones sent over the ones the person had.
     let mut now = complete(&Values::new());
-    now.extend(clean(&sent).unwrap());
-    assert_eq!(answer(&now), put["response"]);
+    now.extend(clean(&values(json!({ "pressure": false, "meaningBlue": " Question " }))).unwrap());
+    assert_eq!(
+        answer(&now),
+        json!({ "values": { "pressure": false, "penOnly": false, "autoPen": true, "snap": true, "meaningYellow": "", "meaningGreen": "", "meaningBlue": "Question", "meaningPink": "" } })
+    );
+    // The examples that witty test tries: a value that is not a choice, and a call for nobody.
+    let examples = contract["calls"][1]["examples"].as_array().unwrap();
+    let tried: Vec<&Value> = examples.iter().map(|e| &e["problem"]["status"]).collect();
+    assert_eq!(tried, [400, 403]);
 }
 
 #[test]
