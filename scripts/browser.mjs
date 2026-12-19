@@ -89,8 +89,8 @@ try {
     }
   }
   const open = async (name) => {
+    await send('Page.navigate', { url: 'about:blank' }, sessionId) // a whole new page each time, not a change of hash
     await send('Page.navigate', { url: `${page}#${name}` }, sessionId)
-    await send('Page.reload', {}, sessionId)
     await until(`${name} is drawn`, () => run('document.getElementById("root").children.length > 0'))
   }
   const KEYS = { ArrowRight: 39, ArrowLeft: 37, ArrowDown: 40, Escape: 27, Tab: 9, Home: 36, End: 35, Enter: 13 }
