@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "pressure": {
+      "type": "boolean",
+      "title": "Pen pressure",
+      "description": "Pressing harder draws a thicker line. The pen's colours and sizes are chosen in the reader.",
+      "default": true,
+      "x-witty-scope": "person",
+      "x-witty-page": "reading",
+      "x-witty-group": "Handwriting"
+    },
+    "penOnly": {
+      "type": "boolean",
+      "title": "Only a pen draws",
+      "description": "Fingers turn pages and scroll; only a pen or stylus writes.",
+      "default": false,
+      "x-witty-scope": "person",
+      "x-witty-page": "reading",
+      "x-witty-group": "Handwriting"
+    },
+    "autoPen": {
+      "type": "boolean",
+      "title": "A pen writes straight away",
+      "description": "No need to choose the pen tool first.",
+      "default": true,
+      "x-witty-scope": "person",
+      "x-witty-page": "reading",
+      "x-witty-group": "Handwriting"
+    },
+    "snap": {
+      "type": "boolean",
+      "title": "Highlighter over text highlights it",
+      "description": "A highlighter stroke across words becomes a text highlight.",
+      "default": true,
+      "x-witty-scope": "person",
+      "x-witty-page": "reading",
+      "x-witty-group": "Handwriting"
+    },
+    "meaningYellow": {
+      "type": "string",
+      "title": "Yellow",
+      "description": "What a yellow highlight means to you, shown in the notes and under the highlight colours. Such as Important. Empty: it has no meaning.",
+      "default": "",
+      "maxLength": 40,
+      "x-witty-scope": "person",
+      "x-witty-page": "reading",
+      "x-witty-group": "What each highlight colour means"
+    },
+    "meaningGreen": {
+      "type": "string",
+      "title": "Green",
+      "description": "What a green highlight means to you, shown in the notes and under the highlight colours. Such as Definition. Empty: it has no meaning.",
+      "default": "",
+      "maxLength": 40,
+      "x-witty-scope": "person",
+      "x-witty-page": "reading",
+      "x-witty-group": "What each highlight colour means"
+    },
+    "meaningBlue": {
+      "type": "string",
+      "title": "Blue",
+      "description": "What a blue highlight means to you, shown in the notes and under the highlight colours. Such as Question. Empty: it has no meaning.",
+      "default": "",
+      "maxLength": 40,
+      "x-witty-scope": "person",
+      "x-witty-page": "reading",
+      "x-witty-group": "What each highlight colour means"
+    },
+    "meaningPink": {
+      "type": "string",
+      "title": "Pink",
+      "description": "What a pink highlight means to you, shown in the notes and under the highlight colours. Such as Quote. Empty: it has no meaning.",
+      "default": "",
+      "maxLength": 40,
+      "x-witty-scope": "person",
+      "x-witty-page": "reading",
+      "x-witty-group": "What each highlight colour means"
+    }
+  },
+  "additionalProperties": false
+}

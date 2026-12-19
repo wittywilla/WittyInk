@@ -1,0 +1,336 @@
+{
+  "$schema": "https://schemas.wittymediaserver.com/sdui/9/module-ui.json",
+  "sdui": 9,
+  "module": "wittyink",
+  "pages": [
+    {
+      "id": "wittyink-library",
+      "kind": "library",
+      "title": "{library}",
+      "icon": "book",
+      "description": "A books library: what you were reading, a way to find a book, then the bookshelf: every book (narrowed to books, PDFs or comics, to what you are reading or have finished, by title or when it was added), each series and each author. Every app draws it, a television too.",
+      "match": {
+        "libraryKind": "books"
+      },
+      "sections": [
+        {
+          "id": "reading",
+          "component": "Shelf",
+          "props": {
+            "title": "Continue reading",
+            "cardStyle": "book",
+            "seeAll": "never"
+          },
+          "source": {
+            "type": "continueWatching",
+            "media": "read"
+          }
+        },
+        {
+          "id": "find",
+          "component": "SearchBox",
+          "props": {
+            "placeholder": "Find a book, a series or an author"
+          }
+        },
+        {
+          "id": "shelf",
+          "component": "Tabs",
+          "props": {
+            "style": "segments"
+          },
+          "children": [
+            {
+              "id": "books",
+              "component": "Tab",
+              "props": {
+                "icon": "book",
+                "label": "Books"
+              },
+              "children": [
+                {
+                  "id": "filters",
+                  "component": "FilterBar",
+                  "props": {
+                    "target": "all",
+                    "fields": [
+                      "format",
+                      "reading"
+                    ],
+                    "sorts": [
+                      "title",
+                      "added"
+                    ]
+                  }
+                },
+                {
+                  "id": "all",
+                  "component": "Grid",
+                  "props": {
+                    "cardStyle": "book",
+                    "empty": "message",
+                    "emptyText": "No books match.",
+                    "emptyHint": "Change the filters, or add books to the library's folders and scan it.",
+                    "emptyAction": {
+                      "item": "$library",
+                      "label": "Scan for changes",
+                      "op": "library.scan",
+                      "when": {
+                        "admin": true
+                      }
+                    }
+                  },
+                  "source": {
+                    "type": "books",
+                    "library": "$library",
+                    "filterable": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "series",
+              "component": "Tab",
+              "props": {
+                "icon": "list",
+                "label": "Series"
+              },
+              "children": [
+                {
+                  "id": "in-series",
+                  "component": "Shelf",
+                  "props": {
+                    "title": "{each}",
+                    "cardStyle": "book",
+                    "seeAll": "always",
+                    "empty": "hide"
+                  },
+                  "source": {
+                    "type": "books",
+                    "library": "$library",
+                    "series": "$each"
+                  },
+                  "repeat": {
+                    "over": "bookSeries"
+                  }
+                },
+                {
+                  "id": "no-series",
+                  "component": "Text",
+                  "props": {
+                    "role": "caption",
+                    "text": "Books that belong to a series are shown here, each series in its own order."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "authors",
+              "component": "Tab",
+              "props": {
+                "icon": "user",
+                "label": "Authors"
+              },
+              "children": [
+                {
+                  "id": "by-author",
+                  "component": "Shelf",
+                  "props": {
+                    "title": "{each}",
+                    "cardStyle": "book",
+                    "seeAll": "always",
+                    "empty": "hide"
+                  },
+                  "source": {
+                    "type": "books",
+                    "library": "$library",
+                    "author": "$each",
+                    "sort": "series"
+                  },
+                  "repeat": {
+                    "over": "bookAuthors"
+                  }
+                },
+                {
+                  "id": "no-author",
+                  "component": "Text",
+                  "props": {
+                    "role": "caption",
+                    "text": "Each author's books are shown here, grouped by series."
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wittyink-books",
+      "kind": "books",
+      "title": "Books",
+      "icon": "book",
+      "description": "Books, comics and audiobooks together: what you were reading, then what is new in each library.",
+      "sections": [
+        {
+          "id": "reading",
+          "component": "Shelf",
+          "props": {
+            "title": "Continue reading",
+            "cardStyle": "book",
+            "empty": "message",
+            "emptyText": "Nothing started yet. Open a book and it appears here."
+          },
+          "source": {
+            "type": "continueWatching",
+            "media": "read"
+          }
+        },
+        {
+          "id": "recent",
+          "component": "Shelf",
+          "repeat": {
+            "over": "libraries",
+            "kinds": [
+              "books",
+              "audiobooks"
+            ]
+          },
+          "props": {
+            "title": "New in {each}",
+            "cardStyle": "book",
+            "seeAll": "always",
+            "empty": "message",
+            "emptyText": "No books here yet. Add some to this library's folder and scan it."
+          },
+          "source": {
+            "type": "recentlyAdded",
+            "library": "$each"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wittyink-book",
+      "kind": "detail",
+      "title": "{title}",
+      "icon": "book",
+      "description": "A book, PDF or comic: its cover, details and Read, Continue reading or Read again, the formats it is in, then more like it.",
+      "match": {
+        "mediaKind": "book"
+      },
+      "sections": [
+        {
+          "id": "header",
+          "component": "DetailHeader",
+          "props": {
+            "layout": "poster",
+            "facts": [
+              "year",
+              "genres"
+            ],
+            "actions": [
+              "play",
+              "restart",
+              "download",
+              "share"
+            ]
+          }
+        },
+        {
+          "id": "formats",
+          "component": "Shelf",
+          "props": {
+            "title": "Formats",
+            "empty": "hide",
+            "seeAll": "never"
+          },
+          "source": {
+            "type": "formats",
+            "item": "$item"
+          }
+        },
+        {
+          "id": "refused",
+          "component": "Text",
+          "props": {
+            "role": "caption",
+            "text": "Copy-protected, password-protected or very large books are refused here, with a reason."
+          }
+        },
+        {
+          "id": "similar",
+          "component": "Shelf",
+          "props": {
+            "title": "More like this",
+            "cardStyle": "book",
+            "empty": "hide"
+          },
+          "source": {
+            "type": "similar",
+            "item": "$item",
+            "limit": 12
+          }
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "id": "wittyink-reading",
+      "label": "Continue reading",
+      "description": "Books, PDFs and comics the profile is part-way through.",
+      "section": {
+        "id": "reading",
+        "component": "Shelf",
+        "props": {
+          "title": "Continue reading",
+          "cardStyle": "book"
+        },
+        "source": {
+          "type": "continueWatching",
+          "media": "read"
+        }
+      }
+    },
+    {
+      "id": "wittyink-new",
+      "label": "New books in each library",
+      "description": "A row for each books library, newest first.",
+      "section": {
+        "id": "new-books",
+        "component": "Shelf",
+        "repeat": {
+          "over": "libraries",
+          "kinds": [
+            "books"
+          ]
+        },
+        "props": {
+          "title": "New in {each}",
+          "cardStyle": "book",
+          "seeAll": "always"
+        },
+        "source": {
+          "type": "recentlyAdded",
+          "library": "$each"
+        }
+      }
+    }
+  ],
+  "navigation": [
+    {
+      "id": "wittyink",
+      "type": "page",
+      "page": "wittyink-books",
+      "label": "Books",
+      "icon": "book",
+      "when": {
+        "hasLibrary": "books"
+      },
+      "placement": {
+        "phone": "more"
+      }
+    }
+  ]
+}

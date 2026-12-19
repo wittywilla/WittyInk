@@ -3,6 +3,25 @@
 What changed in WittyInk, newest first. What changed before it had a repository of its own is in the
 [WittyMediaServer changelog](https://github.com/wittywilla/WittyMediaServer/blob/master/CHANGELOG.md).
 
+## 0.6.0-alpha
+
+### What's new
+
+- **Made for WittyMediaServer 0.10, module API 7.** `witty.json`, `screens.json` and `settings.json` replace `module.json`, `integration.json` and `sdui.json`; a Rust program (on demand, 16 MB, stopped half a minute after the last call) answers the new `reader.ink` shared feature.
+- **One handwriting and highlight setting for every reader.** The pen's behaviour and what each highlight colour means are WittyInk's person settings, and the readers merge them into their own reader settings through `reader.ink` (`crates/witty-ink` is what a reader module links). `docs/RUST-PORT.md` says why this and not a copy in each reader.
+- **The books library is screens, not a web view.** Continue reading, a finder, Books (filters for format and reading state, order by title or when added), Series and Authors, drawn by every app the same.
+
+### Changed
+
+- The kit is source the readers bundle, in `kit/`: `adaptHost` builds the reader host from the SDK's `readerHost` and sends annotations, settings and definitions to the reader module's own routes (`OP`: `listAnnotations`, `addAnnotation`, `updateAnnotation`, `removeAnnotation`, `getReaderSettings`, `putReaderSettings`, `define`). Copying and opening a link use `witty.copy` and `witty.open` once the bridge has them; Export notes saves through `witty.save`.
+- What a reader keeps on the device (pen tools, colour meanings) goes through the bridge's storage, not `localStorage`.
+- The kit's colours come from the view tokens the bridge sets; there is no theme scope.
+- Handwriting maths, handwriting preferences, undo history, colour meanings and the notes' Markdown are plain modules with tests.
+
+### Removed
+
+- The bookshelf view (`shelf.tsx`, `shelf.css`, `shelfsort.ts`), the Go kit's workflows and the 0.9 manifest files.
+
 ## 0.5.0
 
 ### What's new

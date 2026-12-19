@@ -2,7 +2,7 @@
 
 WittyInk is the toolkit the Witty readers share. It contains:
 
-- the **reader host** interface that connects a reader to the app around it;
+- the **reader host adapter** that connects a reader view to its module's own routes;
 - the **study tools**: highlights, notes, bookmarks, definitions, citations and export;
 - **handwriting with pen pressure**.
 
@@ -35,5 +35,4 @@ The readers run in two apps:
 - [Styling](Styling): the classes and colours the readers expect, and `kit.css`.
 
 Development happens in [this repository](https://github.com/wittywilla/WittyInk). WittyInk is a
-module of [WittyMediaServer](https://github.com/wittywilla/WittyMediaServer) 0.9.0-alpha through
-0.9.x (module API 6). Licensed under AGPL-3.0-or-later.
+module of [WittyMediaServer](https://github.com/wittywilla/WittyMediaServer) 0.10 (module API 7). Licensed under AGPL-3.0-or-later.

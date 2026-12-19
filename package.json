@@ -1,25 +1,35 @@
 {
   "name": "@wittywilla/wittyink",
-  "version": "0.5.0",
-  "description": "What the Witty readers share: the reader host interface, annotations with undo, highlight colours, notes, definitions, citations and handwriting with pen pressure.",
+  "version": "0.6.0-alpha",
+  "description": "What the Witty readers share, as source the readers bundle: the reader host adapter, annotations with undo, highlight colours, notes, definitions, citations and handwriting with pen pressure.",
   "license": "AGPL-3.0-or-later",
   "author": "WittyWilla (https://github.com/wittywilla)",
   "type": "module",
-  "main": "./index.ts",
+  "main": "./kit/index.ts",
   "exports": {
-    ".": "./index.ts",
-    "./kit.css": "./kit.css",
-    "./*.css": "./*.css"
+    ".": "./kit/index.ts",
+    "./kit.css": "./kit/kit.css",
+    "./reader.css": "./kit/reader.css"
   },
+  "files": [
+    "kit"
+  ],
   "scripts": {
-    "build:bundle": "node ${WITTYMODULE:-../WittyModule}/kit/web/build-bundle.mjs .",
-    "test": "node sdui/kit/write-sdui.mjs --check sdui.json && node --experimental-strip-types --test \"tests/*.test.mjs\""
+    "build": "tsc --noEmit -p tsconfig.json",
+    "test": "node --experimental-strip-types --test \"tests/*.test.mjs\""
   },
   "repository": "github:wittywilla/WittyInk",
   "peerDependencies": {
     "react": ">=18"
   },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
   "devDependencies": {
-    "vite": "^8.3.5"
+    "@types/react": "^19.0.0",
+    "react": "^19.0.0",
+    "typescript": "^5.9.0"
   }
 }
