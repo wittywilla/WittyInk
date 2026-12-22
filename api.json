@@ -49,11 +49,8 @@
             "required": false,
             "description": "1: only notes with something written on them.",
             "schema": {
-              "enum": [
-                "",
-                "0",
-                "1"
-              ]
+              "type": "string",
+              "maxLength": 1
             }
           },
           {
@@ -195,11 +192,8 @@
             "required": false,
             "description": "1: only notes with something written on them.",
             "schema": {
-              "enum": [
-                "",
-                "0",
-                "1"
-              ]
+              "type": "string",
+              "maxLength": 1
             }
           },
           {
@@ -309,10 +303,15 @@
         ],
         "properties": {
           "format": {
-            "const": "witty-notes"
+            "type": "string",
+            "enum": [
+              "witty-notes"
+            ]
           },
           "version": {
-            "const": 1
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1
           },
           "saved": {
             "type": "integer",

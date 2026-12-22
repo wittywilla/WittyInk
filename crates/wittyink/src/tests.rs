@@ -109,8 +109,8 @@ async fn the_page_narrows_and_each_note_can_be_removed() {
     assert_eq!(rows[0]["subtitle"], "Look up · Tides · Page 1 · Yellow");
     assert_eq!(rows[0]["actions"][1]["action"]["params"]["note"], "1");
     assert_eq!(ask(&f, "notes", json!({ "item": "other" })).await.items.len(), 0);
-    assert_eq!(ask(&f, "note-files", json!({ "item": "other" })).await.items.len(), 0, "nothing to save");
-    assert_eq!(ask(&f, "note-books", json!({ "item": "b1" })).await.items.len(), 2, "and the way back");
+    assert_eq!(ask(&f, "noteFiles", json!({ "item": "other" })).await.items.len(), 0, "nothing to save");
+    assert_eq!(ask(&f, "noteBooks", json!({ "item": "b1" })).await.items.len(), 2, "and the way back");
 }
 
 #[tokio::test]

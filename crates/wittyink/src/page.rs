@@ -18,7 +18,7 @@ use witty_ink::notes::{COLOURS, Note};
 use witty_ink::settings::{Features, Values};
 
 /// The sources, by the names `screens.json` gives them after the module's.
-pub const SOURCES: &[&str] = &["notes", "note-books", "note-colours", "note-files"];
+pub const SOURCES: &[&str] = &["notes", "noteBooks", "noteColours", "noteFiles"];
 /// The commands, by the names `screens.json` gives them after the module's.
 pub const COMMANDS: &[&str] = &["note.remove", "notes.import"];
 
@@ -117,9 +117,9 @@ impl<F: Features<Error = Problem>> Page<'_, F> {
                 }
                 rows
             }
-            "note-books" => book_rows(&books, &item, &get("colour"), &filter),
-            "note-colours" => colour_rows(&books, &item, &get("colour"), &meanings),
-            "note-files" => file_rows(&books, &item, &get("colour"), &filter),
+            "noteBooks" => book_rows(&books, &item, &get("colour"), &filter),
+            "noteColours" => colour_rows(&books, &item, &get("colour"), &meanings),
+            "noteFiles" => file_rows(&books, &item, &get("colour"), &filter),
             _ => return Err(not_found()),
         };
         let from = r.cursor.as_deref().and_then(|c| c.parse().ok()).unwrap_or(0usize);
