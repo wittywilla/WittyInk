@@ -8,4 +8,7 @@ It also keeps what the readers (WittyEbook, WittyComics, WittyPDF) share: how yo
 (pressure, pen only, writing at once, highlighter over text) and what each highlight colour means to
 you. Set them once, under Settings, Reading; every reader uses them.
 
-WittyInk runs nothing while nobody opens a book.
+**Your notes** shows everything you marked and wrote in any of the readers on one page: narrow it by
+book, kind, colour or words, save it to read or print, or save it as a file and bring it back later.
+
+WittyInk runs nothing while nobody opens a book or their notes.

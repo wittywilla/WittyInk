@@ -9,6 +9,9 @@ What changed in WittyInk, newest first. What changed before it had a repository 
 
 - **Made for WittyMediaServer 0.10, module API 7.** `witty.json`, `screens.json` and `settings.json` replace `module.json`, `integration.json` and `sdui.json`; a Rust program (on demand, 16 MB, stopped half a minute after the last call) answers the new `reader.ink` shared feature.
 - **One handwriting and highlight setting for every reader.** The pen's behaviour and what each highlight colour means are WittyInk's person settings, and the readers merge them into their own reader settings through `reader.ink` (`crates/witty-ink` is what a reader module links). `docs/RUST-PORT.md` says why this and not a copy in each reader.
+- **Your notes, on one page.** Highlights, notes, bookmarks and handwriting from every reader that is installed: tabs by kind and for what has a note, a search, a list of books and one of colours, and a way to remove one.
+- **Notes as a file, out and back in.** Save them as Markdown to read, or as a file that any of the readers or a reader app takes back, with handwriting and places. It finds the same book by its content, or the only copy with its title, and adds nothing twice. `docs/FORMAT.md` describes the file.
+- **In a reader, the notes panel** also narrows by chapter or page, and has the same ways to save and bring back.
 - **The books library is screens, not a web view.** Continue reading, a finder that narrows the shelf as you type, Books (filters for format and reading state, order by title, author, when added or year), Series and Authors, drawn by every app the same.
 
 ### Changed
@@ -17,6 +20,9 @@ What changed in WittyInk, newest first. What changed before it had a repository 
 - What a reader keeps on the device (pen tools, colour meanings) goes through the bridge's storage, not `localStorage`.
 - The kit's colours come from the view tokens the bridge sets; there is no theme scope.
 - Handwriting maths, handwriting preferences, undo history, colour meanings and the notes' Markdown are plain modules with tests.
+
+- `crates/witty-ink` is a plain library with no SDK in it, for a reader module and a reader app alike: settings, notes, places, filters, the file of notes, Markdown. `fetch` and `store` take a small trait (`Features`) the caller fills in, in place of the SDK's client.
+- "Copied with citation" shows only when the text was copied.
 
 ### Removed
 

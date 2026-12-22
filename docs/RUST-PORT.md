@@ -6,7 +6,7 @@ WittyInk 0.5 was a module API 6 package of TypeScript the readers imported (`mod
 1. **The kit**: TypeScript source in `kit/` that WittyEbook, WittyComics and WittyPDF bundle into their reader views at build
    time, by git tag as an npm dependency (`@wittywilla/wittyink`, as in 0.9). It is not part of the package a server installs.
 2. **The module** (`witty.json`): the books library page as SDUI 9 screens, the person settings for handwriting and highlight
-   meanings, and one small Rust program that answers the `reader.ink` shared feature, so those settings are the same in every reader.
+   meanings, and one small Rust program that answers the `reader.ink` shared feature, so those settings are the same in every reader, and draws the notes page.
 
 `module.json`, `integration.json`, `sdui.json`, `sdui/kit`, `shelf.tsx`, `shelf.css`, `shelfsort.ts` and the Go-kit nightly workflow are gone.
 Nothing in the 0.9 shape is kept for compatibility.
@@ -30,7 +30,8 @@ three would drift apart, which is the first thing 0.9 users would call a regress
 
 **Idle cost is nothing.** WittyInk has no `run: always` process. `main` is `on-demand` with `idleStop` 30 s, 16 MB and 0.1 CPU
 (`witty test` at SDK `ac2013e` measured 1.7 MB idle, 1.8 MB at most, of 16 MB, 0 ms of CPU to start and 0.00% of a core idle), it starts when a reader opens a book (one `get`, answered from the
-host's own settings call) or a person changes a pen setting (one `put`), and stops half a minute later. It keeps no data of its own
+host's own settings call) or a person changes a pen setting (one `put`), and stops half a minute later. For the notes page it also starts when somebody opens that page (up to 96 MB, for a
+person with very many strokes to save). It keeps no data of its own
 (no `data` capability, no database, no backup part). WittyInk's process never calls the network, a file or a library.
 
 **If WittyInk is not installed**, the readers list the feature as `optional: true`: `fetch` answers nothing and the readers show their
@@ -45,8 +46,10 @@ being used, and the contract is deleted. The kit does not change, because it onl
 - `witty.json`: `permissions` gets `{"capability": "features.use", "features": ["reader.ink"], "why": "..."}` and
   `"uses": [{"name": "reader.ink", "range": ">=1.0.0 <2.0.0", "optional": true}]`.
 - `Cargo.toml`: `witty-ink = { git = "https://github.com/wittywilla/WittyInk", rev = "<sha>" }` (crate `witty-ink`; pin the rev like the SDK).
-- `GET /reader/settings` (`getReaderSettings`): `{ values: <own stored> + witty_ink::fetch(cx.host()) , define: <module has a dictionary> }`.
-- `PUT /reader/settings` (`putReaderSettings`): `let (ink, own) = witty_ink::split(values)`; keep `own` (16 KB limit); `witty_ink::store(cx.host(), &ink)`;
+- `GET /reader/settings` (`getReaderSettings`): `{ values: <own stored> + witty_ink::fetch(&features), define: <module has a dictionary>, files: <module has the two routes for files of notes> }`.
+- `features` is the reader's own `witty_ink::Features`: one call to the host's `call_feature`, and which failure means that nobody
+  provides the feature (404). The crate itself has no SDK in it, so a reader app uses it too.
+- `PUT /reader/settings` (`putReaderSettings`): `let (ink, own) = witty_ink::split(values)`; keep `own` (16 KB limit); `witty_ink::store(&features, &ink)`;
   answer the merged values. A refused value (400 from the feature) is passed on as the reader's own 400.
 
 ## The kit's routes: operation ids every reader module uses
@@ -61,9 +64,11 @@ define (the host bridge is losing `reader.annotations/settings/define`), and add
 | `addAnnotation` | `POST /reader/{item}/annotations` | the annotation without `id` and `created` | `{ annotation: Ann }` |
 | `updateAnnotation` | `PUT /reader/{item}/annotations/{id}` | the fields to change (no `id`, `kind`, `created`) | `{}` |
 | `removeAnnotation` | `DELETE /reader/{item}/annotations/{id}` | | `{}` |
-| `getReaderSettings` | `GET /reader/settings` | | `{ values, define? }` (`define: true` when the module has a dictionary) |
+| `getReaderSettings` | `GET /reader/settings` | | `{ values, define? }` (`define: true` when the module has a dictionary, `files: true` when it answers the last two) |
 | `putReaderSettings` | `PUT /reader/settings` | `{ values }` (at most 16 KB) | `{ values }` |
 | `define` | `GET /reader/define?word=` | | `{ definitions: Definition[] }` |
+| `saveNotesFile` | `GET /reader/{item}/notes.json` | | the file of `docs/FORMAT.md`, for this book |
+| `addNotesFile` | `POST /reader/{item}/notes.json` | such a file (at most 16 MB) | `{ added: number }` |
 
 Limits are the reader module's (20000 annotations per person and book, 256 KB of ink data, 16 KB of settings; the kit checks the 16 KB
 before it sends). `copy`, `open` and `save` are the bridge's `witty.copy`, `witty.open` and `witty.save`; `copy` and `open` answer
@@ -106,6 +111,17 @@ Formats from the `formats` source) and the two page-editor presets are 0.9's. No
 **Gaps (named for the SDK/catalogue):** the FilterBar's `sorts` take `title, added, newest, oldest, rating, shuffle` only, so the
 bookshelf cannot sort the Books grid by author or year as 0.9's did (an author is reached through the Authors tab, which lists
 authors in order); and a SearchBox on a library page opens the search page rather than narrowing the shelf as you type.
+
+## The notes page
+
+`wittyink-notes` ("Your notes", in the menu with a books library) shows what the person marked and wrote in every reader. WittyInk keeps
+none of it: each reader module offers its notes as a shared feature (`notes.ebook`, `notes.comic`, `notes.pdf`, one contract, described
+in [FORMAT.md](FORMAT.md)), and all three are optional, so a reader that isn't installed is simply not on the page. The calls are made as
+the person who looks, and each reader decides itself what that person may see. The page is catalogue parts only: tabs with a search box
+and a list each, lists of books and colours that open the page narrowed (its address carries `item`, `name` and `of`), downloads
+(`GET /notes.json`, `GET /notes.md`) and an upload button, which an app without files leaves out.
+
+A file is never short without a word: when a reader that is there can't answer, saving fails; the page itself shows what there is.
 
 ## Tests: 0.9 to 0.10 (52 in `npm test`, one of them skipped without `WITTY_SDK`; 11 in cargo)
 

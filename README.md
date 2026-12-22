@@ -61,6 +61,10 @@ To use the kit in a reader, depend on it by git tag and build the reader's host 
 
 `screens.json` is the module's screens file: a books library (Continue reading, a finder, then Books with filters for format and reading state, Series and Authors), the Books page, a book's page and two rows for the page editor's gallery. They are made of the server's own sources, so every app draws them the same, a television too. The Reading settings are in `settings.json`.
 
+It also has **Your notes**: everything you marked and wrote in any of the readers on one page, to narrow by book, kind, colour and
+words, to save as Markdown, or to save as a file and bring back later, here or in a reader app. [docs/FORMAT.md](docs/FORMAT.md)
+describes the file.
+
 ## Licence
 
 GNU Affero General Public License v3.0 (or later): see [LICENSE](LICENSE) and [NOTICE](NOTICE). If you redistribute it or build on it, please keep the NOTICE attribution.
