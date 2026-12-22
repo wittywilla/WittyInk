@@ -9,7 +9,7 @@
   "status": "beta",
   "api": "7",
   "server": ">=0.10.0-alpha <0.11.0",
-  "summary": "What every reader shares: the books library page, and handwriting and highlight settings that follow you into every reader.",
+  "summary": "What every reader shares: the books library page, all your notes on one page, and handwriting and highlight settings that follow you into every reader.",
   "description": "docs/description.md",
   "categories": [
     "books"
@@ -21,6 +21,15 @@
       "features": [
         "reader.ink"
       ]
+    },
+    {
+      "capability": "features.use",
+      "why": "Asks the readers for your own notes, so one page shows them all and saves them as a file, and gives a reader the notes of a file you bring back.",
+      "features": [
+        "notes.ebook",
+        "notes.comic",
+        "notes.pdf"
+      ]
     }
   ],
   "processes": {
@@ -28,11 +37,12 @@
       "run": "on-demand",
       "idleStop": "30s",
       "limits": {
-        "memory": "16MB",
+        "memory": "96MB",
         "cpu": 0.1
       },
       "permissions": [
-        "features.provide"
+        "features.provide",
+        "features.use"
       ]
     }
   },
@@ -53,7 +63,9 @@
         "pressure",
         "highlight",
         "stylus",
-        "palm"
+        "palm",
+        "notes",
+        "colours"
       ]
     }
   ],
@@ -70,5 +82,23 @@
       "process": "main",
       "label": "Handwriting and highlight choices for the readers"
     }
-  ]
+  ],
+  "uses": [
+    {
+      "name": "notes.ebook",
+      "range": ">=1.0.0 <2.0.0",
+      "optional": true
+    },
+    {
+      "name": "notes.comic",
+      "range": ">=1.0.0 <2.0.0",
+      "optional": true
+    },
+    {
+      "name": "notes.pdf",
+      "range": ">=1.0.0 <2.0.0",
+      "optional": true
+    }
+  ],
+  "routes": "api.json"
 }

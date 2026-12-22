@@ -276,6 +276,269 @@
           }
         }
       ]
+    },
+    {
+      "id": "wittyink-notes",
+      "kind": "custom",
+      "title": "Your notes",
+      "icon": "list",
+      "when": {
+        "hasLibrary": "books"
+      },
+      "description": "Everything the person marked and wrote in any reader: highlights, notes, bookmarks and handwriting, each with its book and its chapter or page. Tabs by kind and only what has a note, a list of books and one of colours to narrow it, ways to save it, and a way to bring a saved file back. The page's address carries the book (item), its name (name) and the colour (of).",
+      "sections": [
+        {
+          "id": "kinds",
+          "component": "Tabs",
+          "props": {
+            "default": "all",
+            "style": "tabs"
+          },
+          "children": [
+            {
+              "id": "all",
+              "component": "Tab",
+              "props": {
+                "label": "All",
+                "icon": "list"
+              },
+              "children": [
+                {
+                  "id": "find-all",
+                  "component": "SearchBox",
+                  "props": {
+                    "placeholder": "Search what you marked and wrote",
+                    "target": "all-list"
+                  }
+                },
+                {
+                  "id": "all-list",
+                  "component": "List",
+                  "props": {
+                    "title": "",
+                    "focusable": true,
+                    "empty": "message",
+                    "emptyText": "No notes here. Highlight, bookmark or write in a book, a comic or a PDF, and it shows here."
+                  },
+                  "source": {
+                    "type": "wittyink.notes",
+                    "item": "$item",
+                    "colour": "$of",
+                    "filterable": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "highlights",
+              "component": "Tab",
+              "props": {
+                "label": "Highlights",
+                "icon": "sparkles"
+              },
+              "children": [
+                {
+                  "id": "find-highlights",
+                  "component": "SearchBox",
+                  "props": {
+                    "placeholder": "Search what you marked and wrote",
+                    "target": "highlights-list"
+                  }
+                },
+                {
+                  "id": "highlights-list",
+                  "component": "List",
+                  "props": {
+                    "title": "",
+                    "focusable": true,
+                    "empty": "message",
+                    "emptyText": "No highlights here."
+                  },
+                  "source": {
+                    "type": "wittyink.notes",
+                    "item": "$item",
+                    "colour": "$of",
+                    "filterable": true,
+                    "kind": "highlight"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "noted",
+              "component": "Tab",
+              "props": {
+                "label": "Only with a note",
+                "icon": "info"
+              },
+              "children": [
+                {
+                  "id": "find-noted",
+                  "component": "SearchBox",
+                  "props": {
+                    "placeholder": "Search what you marked and wrote",
+                    "target": "noted-list"
+                  }
+                },
+                {
+                  "id": "noted-list",
+                  "component": "List",
+                  "props": {
+                    "title": "",
+                    "focusable": true,
+                    "empty": "message",
+                    "emptyText": "Nothing here has a note written on it."
+                  },
+                  "source": {
+                    "type": "wittyink.notes",
+                    "item": "$item",
+                    "colour": "$of",
+                    "filterable": true,
+                    "noted": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "bookmarks",
+              "component": "Tab",
+              "props": {
+                "label": "Bookmarks",
+                "icon": "book"
+              },
+              "children": [
+                {
+                  "id": "find-bookmarks",
+                  "component": "SearchBox",
+                  "props": {
+                    "placeholder": "Search what you marked and wrote",
+                    "target": "bookmarks-list"
+                  }
+                },
+                {
+                  "id": "bookmarks-list",
+                  "component": "List",
+                  "props": {
+                    "title": "",
+                    "focusable": true,
+                    "empty": "message",
+                    "emptyText": "No bookmarks here."
+                  },
+                  "source": {
+                    "type": "wittyink.notes",
+                    "item": "$item",
+                    "colour": "$of",
+                    "filterable": true,
+                    "kind": "bookmark"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "handwriting",
+              "component": "Tab",
+              "props": {
+                "label": "Handwriting",
+                "icon": "list"
+              },
+              "children": [
+                {
+                  "id": "find-handwriting",
+                  "component": "SearchBox",
+                  "props": {
+                    "placeholder": "Search what you marked and wrote",
+                    "target": "handwriting-list"
+                  }
+                },
+                {
+                  "id": "handwriting-list",
+                  "component": "List",
+                  "props": {
+                    "title": "",
+                    "focusable": true,
+                    "empty": "message",
+                    "emptyText": "No handwriting here."
+                  },
+                  "source": {
+                    "type": "wittyink.notes",
+                    "item": "$item",
+                    "colour": "$of",
+                    "filterable": true,
+                    "kind": "ink"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "books",
+          "component": "List",
+          "props": {
+            "title": "By book",
+            "focusable": true,
+            "empty": "hide"
+          },
+          "source": {
+            "type": "wittyink.note-books",
+            "item": "$item",
+            "colour": "$of"
+          }
+        },
+        {
+          "id": "colours",
+          "component": "List",
+          "props": {
+            "title": "By colour",
+            "focusable": true,
+            "empty": "hide"
+          },
+          "source": {
+            "type": "wittyink.note-colours",
+            "item": "$item",
+            "colour": "$of"
+          }
+        },
+        {
+          "id": "save",
+          "component": "List",
+          "props": {
+            "title": "Save these notes",
+            "focusable": true,
+            "empty": "hide"
+          },
+          "source": {
+            "type": "wittyink.note-files",
+            "item": "$item",
+            "colour": "$of"
+          }
+        },
+        {
+          "id": "import-about",
+          "component": "Text",
+          "props": {
+            "role": "caption",
+            "text": "Notes saved here or in a reader app come back from their file. They go with the same book, or with the only copy that has its title, and nothing is added twice."
+          }
+        },
+        {
+          "id": "import",
+          "component": "Button",
+          "props": {
+            "label": "Bring notes back from a file",
+            "icon": "plus",
+            "variant": "secondary",
+            "op": "wittyink:notes.import",
+            "upload": {
+              "name": "notes",
+              "accept": [
+                ".json"
+              ],
+              "maxMb": 16
+            }
+          }
+        }
+      ]
     }
   ],
   "presets": [
@@ -334,6 +597,213 @@
       "placement": {
         "phone": "more"
       }
+    },
+    {
+      "id": "wittyink-notes",
+      "type": "page",
+      "page": "wittyink-notes",
+      "label": "Your notes",
+      "icon": "list",
+      "when": {
+        "hasLibrary": "books"
+      },
+      "placement": {
+        "phone": "more"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "type": "wittyink.notes",
+      "label": "Your notes",
+      "description": "The person's own highlights, notes, bookmarks and handwriting from every reader, by book, each with its place and a way to remove it.",
+      "icon": "list",
+      "category": "",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "label": "Book",
+          "help": "Only this book's; $item on the page, empty for every book.",
+          "maxLength": 128
+        },
+        {
+          "name": "colour",
+          "type": "string",
+          "label": "Colour",
+          "help": "Only this highlight colour: yellow, green, blue, pink or #rrggbb. $of on the page.",
+          "maxLength": 20
+        },
+        {
+          "name": "kind",
+          "type": "enum",
+          "label": "Kind",
+          "help": "Only these.",
+          "options": [
+            {
+              "value": "highlight",
+              "label": "Highlights"
+            },
+            {
+              "value": "note",
+              "label": "Notes"
+            },
+            {
+              "value": "bookmark",
+              "label": "Bookmarks"
+            },
+            {
+              "value": "ink",
+              "label": "Handwriting"
+            }
+          ]
+        },
+        {
+          "name": "noted",
+          "type": "bool",
+          "label": "Only with a note",
+          "help": "Only what the person wrote something on."
+        },
+        {
+          "name": "filterable",
+          "type": "bool",
+          "label": "Filterable",
+          "help": "Follows the search box of its page."
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "label": "At most",
+          "help": "How many at once.",
+          "default": 60,
+          "min": 1,
+          "max": 200
+        }
+      ],
+      "yields": [
+        "view"
+      ],
+      "cardStyle": "tile",
+      "paged": true,
+      "title": "Your notes"
+    },
+    {
+      "type": "wittyink.note-books",
+      "label": "Books with notes",
+      "description": "The books the person has notes in, with how many; each opens the notes page on that book.",
+      "icon": "list",
+      "category": "",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "label": "Book",
+          "help": "Only this book's; $item on the page, empty for every book.",
+          "maxLength": 128
+        },
+        {
+          "name": "colour",
+          "type": "string",
+          "label": "Colour",
+          "help": "Only this highlight colour: yellow, green, blue, pink or #rrggbb. $of on the page.",
+          "maxLength": 20
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "label": "At most",
+          "help": "How many at once.",
+          "default": 60,
+          "min": 1,
+          "max": 200
+        }
+      ],
+      "yields": [
+        "view"
+      ],
+      "cardStyle": "tile",
+      "paged": true,
+      "title": "By book"
+    },
+    {
+      "type": "wittyink.note-colours",
+      "label": "Highlight colours in use",
+      "description": "The colours the person's highlights have, with what each means to them; each opens the notes page on that colour.",
+      "icon": "list",
+      "category": "",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "label": "Book",
+          "help": "Only this book's; $item on the page, empty for every book.",
+          "maxLength": 128
+        },
+        {
+          "name": "colour",
+          "type": "string",
+          "label": "Colour",
+          "help": "Only this highlight colour: yellow, green, blue, pink or #rrggbb. $of on the page.",
+          "maxLength": 20
+        }
+      ],
+      "yields": [
+        "view"
+      ],
+      "cardStyle": "tile",
+      "paged": true,
+      "title": "By colour"
+    },
+    {
+      "type": "wittyink.note-files",
+      "label": "Ways to save your notes",
+      "description": "Saves the notes as Markdown or as a file to bring back.",
+      "icon": "list",
+      "category": "",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "label": "Book",
+          "help": "Only this book's; $item on the page, empty for every book.",
+          "maxLength": 128
+        },
+        {
+          "name": "colour",
+          "type": "string",
+          "label": "Colour",
+          "help": "Only this highlight colour: yellow, green, blue, pink or #rrggbb. $of on the page.",
+          "maxLength": 20
+        }
+      ],
+      "yields": [
+        "view"
+      ],
+      "cardStyle": "tile",
+      "paged": true,
+      "title": "Save these notes"
+    }
+  ],
+  "commands": [
+    {
+      "op": "wittyink:note.remove",
+      "label": "Remove a note",
+      "description": "Removes one of the person's own notes in the book (item).",
+      "params": [
+        {
+          "name": "note",
+          "type": "string",
+          "label": "Note",
+          "help": "The note's number.",
+          "required": true,
+          "maxLength": 20
+        }
+      ]
+    },
+    {
+      "op": "wittyink:notes.import",
+      "label": "Bring notes back from a file",
+      "description": "Adds the notes of a saved file (docs/FORMAT.md) to the person's own books."
     }
   ]
 }
