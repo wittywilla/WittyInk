@@ -66,9 +66,8 @@ define (the host bridge is losing `reader.annotations/settings/define`), and add
 | `define` | `GET /reader/define?word=` | | `{ definitions: Definition[] }` |
 
 Limits are the reader module's (20000 annotations per person and book, 256 KB of ink data, 16 KB of settings; the kit checks the 16 KB
-before it sends). `copy` and `open` use `witty.copy({text})` and `witty.open({url})` when the bridge has them and answer `false`
-(nothing visible happens) until then (TODO: the SDK revision that adds them; no kit change needed). `save` is `witty.save`, which the
-bridge has, so Export notes works now.
+before it sends). `copy`, `open` and `save` are the bridge's `witty.copy`, `witty.open` and `witty.save`; `copy` and `open` answer
+`false` when the app can't, or for an address that isn't on the web or a mail address.
 
 ## Names: 0.9 to 0.10
 

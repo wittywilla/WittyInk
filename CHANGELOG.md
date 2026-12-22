@@ -13,7 +13,7 @@ What changed in WittyInk, newest first. What changed before it had a repository 
 
 ### Changed
 
-- The kit is source the readers bundle, in `kit/`: `adaptHost` builds the reader host from the SDK's `readerHost` and sends annotations, settings and definitions to the reader module's own routes (`OP`: `listAnnotations`, `addAnnotation`, `updateAnnotation`, `removeAnnotation`, `getReaderSettings`, `putReaderSettings`, `define`). Copying and opening a link use `witty.copy` and `witty.open` once the bridge has them; Export notes saves through `witty.save`.
+- The kit is source the readers bundle, in `kit/`: `adaptHost` builds the reader host from the SDK's `readerHost` and sends annotations, settings and definitions to the reader module's own routes (`OP`: `listAnnotations`, `addAnnotation`, `updateAnnotation`, `removeAnnotation`, `getReaderSettings`, `putReaderSettings`, `define`). Copying and opening a link use `witty.copy` and `witty.open`; Export notes saves through `witty.save`.
 - What a reader keeps on the device (pen tools, colour meanings) goes through the bridge's storage, not `localStorage`.
 - The kit's colours come from the view tokens the bridge sets; there is no theme scope.
 - Handwriting maths, handwriting preferences, undo history, colour meanings and the notes' Markdown are plain modules with tests.
