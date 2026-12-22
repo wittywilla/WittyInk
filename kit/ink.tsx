@@ -73,8 +73,13 @@ export const InkDefs = ({ id = 'ink-grain', freq = 9 }: { id?: string; freq?: nu
   </defs>
 )
 
+// A colour to pick, as the dot the style sheet draws.
+const dot = (c: string) => ({ ['--dot' as string]: c })
 // How full a range input's track is drawn (see .rd-range).
 const pct = (v: number, min: number, max: number) => ({ ['--pct' as string]: `${((v - min) / (max - min)) * 100}%` })
+
+// How large a thickness is drawn in its button, in pixels.
+const dotSize = (s: number, t: DrawTool) => Math.min(22, Math.max(3, t === 'marker' ? s / 2 : s * 1.6))
 
 // The ink toolbar: tools, colours, thickness, opacity and pen settings.
 export function InkBar({ p, set, undo, redo, canUndo, canRedo, done, extra }: {
@@ -106,13 +111,13 @@ export function InkBar({ p, set, undo, redo, canUndo, canRedo, done, extra }: {
           <button key={v} className={'ink-tool' + (p.tool === v ? ' on' : '')} aria-pressed={p.tool === v} title={`${label}${v === 'eraser' ? ' (e)' : ''}`} aria-label={label} onClick={() => set({ tool: v })}>{icon}</button>
         ))}
         <span className="ink-sep" />
-        <button ref={swatch} className="ink-swatch" style={{ background: color }} aria-label={`Colour: ${colourWords(color)}`} aria-haspopup="true" aria-expanded={open === 'color'} title="Colour" onClick={() => setOpen(open === 'color' ? null : 'color')} />
-        {p.recent.filter((c) => c !== color).slice(0, 4).map((c) => <button key={c} className="ink-swatch sm" style={{ background: c }} aria-label={`Colour: ${colourWords(c)}`} title={colourWords(c)} onClick={() => pick(c)} />)}
+        <button ref={swatch} className="ink-swatch" style={dot(color)} aria-label={`Colour: ${colourWords(color)}`} aria-haspopup="true" aria-expanded={open === 'color'} title="Colour" onClick={() => setOpen(open === 'color' ? null : 'color')} />
+        {p.recent.filter((c) => c !== color).slice(0, 4).map((c) => <button key={c} className="ink-swatch sm" style={dot(c)} aria-label={`Colour: ${colourWords(c)}`} title={colourWords(c)} onClick={() => pick(c)} />)}
         <span className="ink-sep" />
         <div className="ink-sizes" role="radiogroup" aria-label="Thickness">
           {SIZES[t].map((s) => (
             <button key={s} role="radio" aria-checked={p.size[t] === s} className={p.size[t] === s ? 'on' : ''} title={`${s} px`} aria-label={`${s} pixels`} onClick={() => set({ size: { ...p.size, [t]: s }, tool: p.tool === 'eraser' ? t : p.tool })}>
-              <i style={{ width: Math.min(22, Math.max(3, t === 'marker' ? s / 2 : s * 1.6)), height: Math.min(22, Math.max(3, t === 'marker' ? s / 2 : s * 1.6)) }} />
+              <i style={{ width: dotSize(s, t), height: dotSize(s, t) }} />
             </button>
           ))}
         </div>
@@ -126,8 +131,8 @@ export function InkBar({ p, set, undo, redo, canUndo, canRedo, done, extra }: {
       </div>
       {open === 'color' && (
         <div className="ink-pop">
-          <div className="ink-grid" role="group" aria-label="Colours">{palette.map((c) => <button key={c} className={'ink-swatch' + (c === color ? ' on' : '')} style={{ background: c }} aria-label={colourWords(c)} title={colourWords(c)} aria-pressed={c === color} onClick={() => pick(c)} />)}</div>
-          {t !== 'marker' && <div className="ink-grid">{MARKER_COLORS.slice(0, 6).map((c) => <button key={c} className="ink-swatch" style={{ background: c }} aria-label={colourWords(c)} title={colourWords(c)} onClick={() => pick(c)} />)}</div>}
+          <div className="ink-grid" role="group" aria-label="Colours">{palette.map((c) => <button key={c} className={'ink-swatch' + (c === color ? ' on' : '')} style={dot(c)} aria-label={colourWords(c)} title={colourWords(c)} aria-pressed={c === color} onClick={() => pick(c)} />)}</div>
+          {t !== 'marker' && <div className="ink-grid">{MARKER_COLORS.slice(0, 6).map((c) => <button key={c} className="ink-swatch" style={dot(c)} aria-label={colourWords(c)} title={colourWords(c)} onClick={() => pick(c)} />)}</div>}
           <label className="ink-field">Any colour <input type="color" value={color} onChange={(e) => pick(e.target.value)} /></label>
         </div>
       )}

@@ -132,9 +132,11 @@ test('every FilterBar names a Grid of its page, and ids are not used twice in a 
 test('there is no theme scope of its own: the kit is drawn on the view tokens', () => {
   assert.equal(screens.theme, undefined)
   for (const p of screens.pages) assert.equal(p.scope, undefined, p.id)
-  const css = readFileSync(join(root, 'kit/kit.css'), 'utf8')
-  for (const t of ['--surface', '--surface-raised', '--text', '--text-muted', '--accent', '--on-accent', '--field', '--focus']) assert.ok(css.includes(`var(${t}`), t)
-  assert.ok(!/#[0-9a-f]{3,6}\b/i.test(css.split('\n').filter((l) => l.includes('--bg') || l.includes('--fg')).join('\n')), 'the palette comes from the tokens, not from fixed colours')
+  for (const name of ['kit.css', 'reader.css']) {
+    const css = readFileSync(join(root, 'kit', name), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+    assert.ok(!/#[0-9a-f]{3,8}\b(?!\s*\{)|\b(?:rgb|hsl|hwb|oklch|oklab|lab|lch)a?\(/i.test(css), `${name} has no colours of its own`)
+    if (name === 'kit.css') for (const t of ['--surface', '--surface-raised', '--text', '--text-muted', '--accent', '--on-accent', '--field', '--focus']) assert.ok(css.includes(`var(${t}`), t)
+  }
 })
 
 test('every page and section has a prefix of the module, and the pages a remote can reach have cards', () => {

@@ -7,7 +7,7 @@ import { HostContext, useHost } from './context'
 import { laterSaver } from './settings'
 import { UndoHistory } from './history'
 import { NAMED_COLORS, readLabels, withLabel } from './labels'
-import { IconClose } from './icons'
+import { IconClose, IconZoomIn } from './icons'
 import { panelFocus } from './focus'
 import { colourWords } from './colornames'
 import { roveKey } from './roving'
@@ -32,6 +32,9 @@ export function fill(c: string, a = 0.38) {
   return `rgba(${parseInt(h.slice(1, 3), 16)},${parseInt(h.slice(3, 5), 16)},${parseInt(h.slice(5, 7), 16)},${a})`
 }
 
+// A highlight colour as the dot the style sheet draws.
+const dot = (c: string) => ({ ['--dot' as string]: hex(c) })
+
 // ---------------------------------------------------------------- annotations
 
 type Op = { kind: 'add' | 'del'; ann: Ann }
@@ -43,9 +46,12 @@ export function useAnnotations() {
   const host = useHost()
   const toast = host.toast
   const [anns, setAnns] = useState<Ann[]>([])
+  // Whether they are here yet, and whether they couldn't be read: an empty list alone says neither.
+  const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading')
   const [, setHistory] = useState(0)
   const history = useRef(new UndoHistory<Op>())
-  useEffect(() => { host.annotations.list().then(setAnns).catch(() => {}) }, [host.key]) // eslint-disable-line react-hooks/exhaustive-deps
+  const read = async () => { setState('loading'); try { setAnns(await host.annotations.list()); setState('ready') } catch (e) { setState('failed'); throw e } }
+  useEffect(() => { read().catch(() => {}) }, [host.key]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const create = async (a: Partial<Ann>): Promise<Ann | null> => {
     try {
@@ -72,8 +78,8 @@ export function useAnnotations() {
   const undo = async () => { const op = history.current.undo(); if (!op) return; await apply(op, true); setHistory((h) => h + 1) }
   const redo = async () => { const op = history.current.redo(); if (!op) return; await apply(op, false); setHistory((h) => h + 1) }
   // The notes as they are kept now: after a file of notes was added.
-  const reload = async () => { try { setAnns(await host.annotations.list()) } catch (e: any) { toast(e.message) } }
-  return { anns, reload, create, add, update, remove, undo, redo, canUndo: history.current.canUndo, canRedo: history.current.canRedo }
+  const reload = async () => { try { await read() } catch (e: any) { toast(e.message) } }
+  return { anns, state, reload, create, add, update, remove, undo, redo, canUndo: history.current.canUndo, canRedo: history.current.canRedo }
 }
 
 // ---------------------------------------------------------------- labels
@@ -158,8 +164,8 @@ export function Range({ value, min, max, step, onChange, label, valueText, dir }
 }) {
   const pct = max > min ? ((value - min) / (max - min)) * 100 : 0
   return (
-    <input type="range" className={'rd-range' + (dir === 'rtl' ? ' rtl' : '')} min={min} max={max} step={step} value={value} aria-label={label} aria-valuetext={valueText}
-      style={{ ['--pct' as string]: `${pct}%`, direction: dir }} onChange={(e) => onChange(Number(e.target.value))} />
+    <input type="range" className="rd-range" dir={dir} min={min} max={max} step={step} value={value} aria-label={label} aria-valuetext={valueText}
+      style={{ ['--pct' as string]: `${pct}%` }} onChange={(e) => onChange(Number(e.target.value))} />
   )
 }
 
@@ -167,7 +173,7 @@ export function Palette({ current, labels, onPick }: { current: string; labels: 
   return (
     <div className="ep-palette" role="group" aria-label="Colours">
       {[...QUICK, ...MARKER_COLORS.filter((c) => !Object.values(NAMED).includes(c))].map((c) => (
-        <button key={c} className={'ep-dot' + (current === c ? ' on' : '')} style={{ background: fill(c, 0.9) }} title={labels[c] || colourWords(c)} aria-label={labels[c] || colourWords(c)} aria-pressed={current === c} onClick={() => onPick(c)} />
+        <button key={c} className={'ep-dot' + (current === c ? ' on' : '')} style={dot(c)} title={labels[c] || colourWords(c)} aria-label={labels[c] || colourWords(c)} aria-pressed={current === c} onClick={() => onPick(c)} />
       ))}
       <input type="color" aria-label="Any colour" value={hex(current)} onChange={(e) => onPick(colorName(e.target.value))} />
     </div>
@@ -186,7 +192,7 @@ export function Define({ word, onClose }: { word: string; onClose: () => void })
   return (
     <div className="ep-define" role="dialog" aria-label={`Definition of ${word}`} onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose() } }}>
       <div className="ep-head"><h3>{word}</h3><button className="ibtn sm" onClick={onClose} aria-label="Close"><IconClose /></button></div>
-      {res.list === null && <div className="spinner" />}
+      {res.list === null && <div className="spinner" role="status" aria-label="Looking it up" />}
       {res.list?.length === 0 && <p className="muted">{res.error || 'No definition found.'}</p>}
       {res.list?.slice(0, 2).map((e: any, i: number) => (
         <div key={i}>
@@ -216,9 +222,11 @@ export async function exportNotes(host: Pick<ReaderHost, 'save' | 'toast'>, it: 
 /** How many notes are drawn at first; a book may hold twenty thousand, and the rest come on request. */
 export const NOTES_PAGE = 100
 
-export function NotesPanel({ anns, labels, setLabel, place, open, remove }: {
+export function NotesPanel({ anns, labels, setLabel, place, open, remove, state = 'ready', retry }: {
   anns: Ann[]; labels: Record<string, string>; setLabel: (c: string, v: string) => void
   place: (chapter: number) => string; open: (a: Ann) => void; remove: (a: Ann) => void
+  /** `useAnnotations`' own, so the panel can say that the notes are on their way or couldn't be read. */
+  state?: 'loading' | 'ready' | 'failed'; retry?: () => void
 }) {
   const [f, setF] = useState<NoteFilter>({ kind: 'all', color: '', text: '', chapter: null })
   const [limit, setLimit] = useState(NOTES_PAGE)
@@ -245,13 +253,15 @@ export function NotesPanel({ anns, labels, setLabel, place, open, remove }: {
           <p className="muted small">Name what each colour means to you, like “Definition” or “Question”. Pick a colour to show only that one.</p>
           {used.map((c) => (
             <div key={c} className="ep-label">
-              <button className={'ep-dot' + (f.color === c ? ' on' : '')} style={{ background: fill(c, 0.9) }} aria-pressed={f.color === c} aria-label={`Only ${labels[c] || c}`} onClick={() => { setF({ ...f, color: f.color === c ? '' : c }); setLimit(NOTES_PAGE) }} />
+              <button className={'ep-dot' + (f.color === c ? ' on' : '')} style={dot(c)} aria-pressed={f.color === c} aria-label={`Only ${labels[c] || c}`} onClick={() => { setF({ ...f, color: f.color === c ? '' : c }); setLimit(NOTES_PAGE) }} />
               <input className="input" value={labels[c] || ''} placeholder="Name this colour" aria-label={`Meaning of ${c}`} onChange={(e) => setLabel(c, e.target.value)} />
             </div>
           ))}
         </details>
       )}
-      {anns.length === 0 && (
+      {state === 'loading' && <div className="spinner" role="status" aria-label="Loading the notes" />}
+      {state === 'failed' && <div className="rd-empty" role="alert"><b>Your notes couldn’t be loaded</b><p>They are still kept.</p>{retry && <button className="btn sm" onClick={retry}>Try again</button>}</div>}
+      {state === 'ready' && anns.length === 0 && (
         <div className="rd-empty">
           <b>No notes yet</b>
           <p>Select text to highlight it, add a note or look a word up. Write with the pen tools or any stylus, and bookmark pages to find them again.</p>
@@ -262,7 +272,7 @@ export function NotesPanel({ anns, labels, setLabel, place, open, remove }: {
       {shown.slice(0, limit).map((a) => (
         <div key={a.id} className={'ep-ann kind-' + a.kind}>
           <button onClick={() => open(a)}>
-            <span className="ep-kind" style={{ background: a.kind === 'highlight' ? fill(a.color, 0.85) : undefined }} />
+            <span className="ep-kind" style={a.kind === 'highlight' ? dot(a.color) : undefined} />
             <span className="ep-body">
               <span className="ep-where">{a.kind === 'bookmark' ? 'Bookmark · ' : ''}{place(a.chapter)}{labels[a.color] ? ` · ${labels[a.color]}` : ''}</span>
               <span className="ep-quote">{a.kind === 'bookmark' ? (a.quote || 'Bookmark') + '…' : `“${a.quote.slice(0, 220).trim()}”`}</span>
@@ -332,7 +342,8 @@ export function NotesFiles({ it, anns, labels, heading, reload }: { it: BookMeta
 // Keeps a pop-up of the given half-width on screen, then nudges it once it
 // has been measured (its width depends on the buttons it shows).
 const clampX = (x: number, half: number) => Math.min(Math.max(Math.min(half, window.innerWidth / 2), x), window.innerWidth - Math.min(half, window.innerWidth / 2))
-function useOnScreen<T extends HTMLElement>(deps: unknown[]) {
+// Up and down it goes over what it is of, its foot at `above`, when it fits there, and otherwise from `below` on.
+function useOnScreen<T extends HTMLElement>(deps: unknown[], above: number | null, below: number) {
   const ref = useRef<T | null>(null)
   useLayoutEffect(() => {
     const el = ref.current
@@ -341,6 +352,8 @@ function useOnScreen<T extends HTMLElement>(deps: unknown[]) {
     const r = el.getBoundingClientRect()
     const dx = r.left < 8 ? 8 - r.left : r.right > window.innerWidth - 8 ? window.innerWidth - 8 - r.right : 0
     el.style.marginLeft = `${dx}px`
+    const over = above === null ? -1 : above - r.height
+    el.style.top = `${over >= 8 ? over : Math.max(8, Math.min(below, window.innerHeight - r.height - 8))}px`
   }, deps) // eslint-disable-line react-hooks/exhaustive-deps
   return ref
 }
@@ -359,15 +372,15 @@ export function SelectionBar({ x, y, y2 = y + 24, quote, labels, onHighlight, on
   const { toast } = host
   const [more, setMore] = useState(false)
   const then = (f: () => void) => () => { f(); onClose() }
-  const ref = useOnScreen<HTMLDivElement>([x, y, quote])
+  const ref = useOnScreen<HTMLDivElement>([x, y, y2, quote, more], y - 12, y2 + 12)
   return (
-    <div ref={ref} className="ep-pop" style={{ left: clampX(x, 210), top: y - 64 >= 64 ? y - 64 : Math.min(y2 + 12, window.innerHeight - 140) }} role="toolbar" aria-label="Selected text"
+    <div ref={ref} className="ep-pop" style={{ left: clampX(x, 210), top: y2 + 12 }} role="toolbar" aria-label="Selected text"
       onKeyDown={(e) => {
         if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose() }
         else if (ref.current && roveKey(ref.current, e.key)) e.preventDefault()
       }}>
-      {QUICK.map((c) => <button key={c} className="ep-dot" style={{ background: fill(c, 0.9) }} onClick={() => onHighlight(c)} title={labels[c] || colourWords(c)} aria-label={`Highlight ${labels[c] || colourWords(c)}`} />)}
-      <button className={'ep-dot more' + (more ? ' on' : '')} onClick={() => setMore(!more)} aria-expanded={more} aria-label="More colours" title="More colours" />
+      {QUICK.map((c) => <button key={c} className="ep-dot" style={dot(c)} onClick={() => onHighlight(c)} title={labels[c] || colourWords(c)} aria-label={`Highlight ${labels[c] || colourWords(c)}`} />)}
+      <button className={'ep-dot more' + (more ? ' on' : '')} onClick={() => setMore(!more)} aria-expanded={more} aria-label="More colours" title="More colours"><IconZoomIn /></button>
       <span className="ep-sep" />
       <button onClick={onNote}>Note</button>
       {onDefine && quote.trim().split(/\s+/).length <= 3 && <button onClick={then(() => onDefine(quote.trim()))}>Define</button>}
@@ -386,9 +399,9 @@ export function HighlightEditor({ ann, x, y, labels, onColor, onNote, onCite, on
   onCite: () => unknown; onRemove: () => void; onDone: () => void
 }) {
   const { toast } = useHost()
-  const ref = useOnScreen<HTMLDivElement>([x, y])
+  const ref = useOnScreen<HTMLDivElement>([x, y], null, y + 10)
   return (
-    <div ref={ref} className="ep-pop ep-edit" style={{ left: clampX(x, 182), top: Math.max(64, Math.min(y + 10, window.innerHeight - 300)) }} role="dialog" aria-label="Highlight" onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onDone() } }}>
+    <div ref={ref} className="ep-pop ep-edit" style={{ left: clampX(x, 182), top: y + 10 }} role="dialog" aria-label="Highlight" onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onDone() } }}>
       <Palette current={ann.color} labels={labels} onPick={onColor} />
       {labels[ann.color] && <div className="ep-label-name">{labels[ann.color]}</div>}
       <textarea className="input" rows={4} placeholder="Add a note…" defaultValue={ann.note} autoFocus
