@@ -1,0 +1,18 @@
+[package]
+name = "wittyink"
+description = "WittyInk, a module for WittyMediaServer: the books library page, and the reader.ink feature that carries handwriting and highlight choices between the readers."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt"] }
+witty = { git = "https://github.com/wittywilla/WittyModule", rev = "1a48f7a96185fcec5dd194e1b4852981763abf12" }
+witty-ink = { path = "../witty-ink" }
+
+[lints]
+workspace = true

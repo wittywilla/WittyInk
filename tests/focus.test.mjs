@@ -3,7 +3,7 @@
 // Where focus goes when a reader's panel opens (focus.ts), with stand-ins for the panel.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { FOCUSABLE, panelFocus } from '../focus.ts'
+import { FOCUSABLE, panelFocus } from '../kit/focus.ts'
 
 // An element that matches the selectors it's given, and a box that finds the first match.
 const el = (...is) => ({ is })

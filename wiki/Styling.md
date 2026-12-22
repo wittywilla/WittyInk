@@ -13,13 +13,13 @@ has. If yours doesn't, import the small kit:
 import '@wittywilla/wittyink/kit.css'
 ```
 
-WittyMediaServer doesn't import it: its own design system and themes define the same names.
+In a view the bridge sets the view tokens (`--surface`, `--text`, `--accent`, ...) on `:root`, and `kit.css` derives the names below from them, so a reader looks like the app around it. There is no theme scope of its own.
 
 ## Colour variables
 
 | Variable | Used for |
 |---|---|
-| `--bg`, `--bg-2`, `--bg-3`, `--bg-4` | Backgrounds, from the page to raised panels and controls. |
+| `--bg`, `--bg-2`, `--bg-3`, `--bg-4` | Backgrounds, from the page to raised panels and controls (the view tokens `--surface`, `--surface-raised`, `--field`). |
 | `--fg`, `--fg-2`, `--fg-3` | Text, from main to muted. |
 | `--accent`, `--accent-2`, `--accent-fg` | Buttons, selected items, sliders, focus rings. |
 | `--danger` | Remove buttons. |

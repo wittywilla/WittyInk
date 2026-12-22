@@ -1,0 +1,181 @@
+{
+  "$schema": "https://schemas.wittymediaserver.com/module/7/feature.json",
+  "name": "reader.ink",
+  "title": "Study tools of the readers",
+  "version": "1.0.0",
+  "calls": [
+    {
+      "name": "get",
+      "summary": "The person's handwriting and highlight choices, with the defaults where they chose nothing.",
+      "request": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "response": {
+        "type": "object",
+        "required": [
+          "values"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "values": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "pressure": {
+                "type": "boolean"
+              },
+              "penOnly": {
+                "type": "boolean"
+              },
+              "autoPen": {
+                "type": "boolean"
+              },
+              "snap": {
+                "type": "boolean"
+              },
+              "meaningYellow": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "meaningGreen": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "meaningBlue": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "meaningPink": {
+                "type": "string",
+                "maxLength": 40
+              }
+            }
+          }
+        }
+      },
+      "examples": [
+        {
+          "request": {},
+          "response": {
+            "values": {
+              "pressure": true,
+              "penOnly": false,
+              "autoPen": true,
+              "snap": true,
+              "meaningYellow": "",
+              "meaningGreen": "",
+              "meaningBlue": "",
+              "meaningPink": ""
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "put",
+      "summary": "Keeps some of the person's choices, all or none, and answers all eight. A call that acts for nobody is refused (403).",
+      "request": {
+        "type": "object",
+        "required": [
+          "values"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "values": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "pressure": {
+                "type": "boolean"
+              },
+              "penOnly": {
+                "type": "boolean"
+              },
+              "autoPen": {
+                "type": "boolean"
+              },
+              "snap": {
+                "type": "boolean"
+              },
+              "meaningYellow": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "meaningGreen": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "meaningBlue": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "meaningPink": {
+                "type": "string",
+                "maxLength": 40
+              }
+            },
+            "minProperties": 1
+          }
+        }
+      },
+      "response": {
+        "type": "object",
+        "required": [
+          "values"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "values": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "pressure": {
+                "type": "boolean"
+              },
+              "penOnly": {
+                "type": "boolean"
+              },
+              "autoPen": {
+                "type": "boolean"
+              },
+              "snap": {
+                "type": "boolean"
+              },
+              "meaningYellow": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "meaningGreen": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "meaningBlue": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "meaningPink": {
+                "type": "string",
+                "maxLength": 40
+              }
+            }
+          }
+        }
+      },
+      "examples": [
+        {
+          "request": {
+            "values": {
+              "pressure": false
+            }
+          },
+          "problem": {
+            "status": 403,
+            "code": "WM4003"
+          }
+        }
+      ]
+    }
+  ]
+}
