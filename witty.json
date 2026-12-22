@@ -1,0 +1,74 @@
+{
+  "$schema": "https://schemas.wittymediaserver.com/module/7/manifest.json",
+  "id": "wittyink",
+  "name": "WittyInk",
+  "version": "0.6.0-alpha",
+  "publisher": "wittywilla",
+  "license": "AGPL-3.0-or-later",
+  "repo": "wittywilla/WittyInk",
+  "status": "beta",
+  "api": "7",
+  "server": ">=0.10.0-alpha <0.11.0",
+  "summary": "What every reader shares: the books library page, and handwriting and highlight settings that follow you into every reader.",
+  "description": "docs/description.md",
+  "categories": [
+    "books"
+  ],
+  "permissions": [
+    {
+      "capability": "features.provide",
+      "why": "Gives the readers (books, comics, PDFs) your handwriting and highlight choices, so one setting covers them all.",
+      "features": [
+        "reader.ink"
+      ]
+    }
+  ],
+  "processes": {
+    "main": {
+      "run": "on-demand",
+      "idleStop": "30s",
+      "limits": {
+        "memory": "16MB",
+        "cpu": 0.1
+      },
+      "permissions": [
+        "features.provide"
+      ]
+    }
+  },
+  "build": {
+    "main": {
+      "kind": "rust",
+      "main": "wittyink"
+    }
+  },
+  "settings": "settings.json",
+  "settingsPages": [
+    {
+      "id": "reading",
+      "title": "Reading",
+      "keywords": [
+        "handwriting",
+        "pen",
+        "pressure",
+        "highlight",
+        "stylus",
+        "palm"
+      ]
+    }
+  ],
+  "ui": {
+    "documents": [
+      "screens.json"
+    ]
+  },
+  "provides": [
+    {
+      "name": "reader.ink",
+      "version": "1.0.0",
+      "contract": "schemas/reader.ink.json",
+      "process": "main",
+      "label": "Handwriting and highlight choices for the readers"
+    }
+  ]
+}

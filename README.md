@@ -2,7 +2,7 @@
 
 The study and handwriting toolkit behind WittyEbook, WittyPDF and WittyComics. You don't open it on its own: the readers use it, in [WittyMediaServer](https://github.com/wittywilla/WittyMediaServer) and in the [WittyReader](https://github.com/wittywilla/WittyReader) app.
 
-It's a module of WittyMediaServer ([wittymediaserver.com](https://wittymediaserver.com)), on module API 6, and also a library the readers import.
+It's a module of WittyMediaServer ([wittymediaserver.com](https://wittymediaserver.com)), on module API 7, and also the source of a library the readers bundle into their views.
 
 <!-- pictures -->
 
@@ -20,9 +20,9 @@ It's a module of WittyMediaServer ([wittymediaserver.com](https://wittymediaserv
 - **Markdown export** of all your notes, grouped by chapter or page.
 - **A pen with pressure:** pen, pencil, highlighter and eraser. The pen's eraser end and side button erase, and fingers turn pages once a pen has touched the screen.
 - **Undo and redo** with Ctrl+Z and Ctrl+Y, for highlights and handwriting.
-- **The reader host:** one interface, `ReaderHost`, that connects a reader to the app around it, so the same reader saves to a server in one app and to the device in another.
-
-The Reader page, and the host it provides, stay with the server.
+- **The reader host adapter:** `adaptHost` gives a reader view one host for its annotations, settings and definitions, which are routes of the reader module itself.
+- **One setting for every reader:** how your pen behaves and what each highlight colour means are set once (Settings, Modules, WittyInk, Reading) and follow you into WittyEbook, WittyComics and WittyPDF.
+- **The books library page:** what you are reading, then every book, series and author, narrowed to books, PDFs or comics.
 
 How to use it is in **Help** inside WittyMediaServer: see Books, PDFs and comics.
 
@@ -30,53 +30,36 @@ How to use it is in **Help** inside WittyMediaServer: see Books, PDFs and comics
 
 An admin adds it from the module store inside WittyMediaServer: **Settings → Module store**, then **Browse**, then **Install** beside WittyInk. The store brings it on its own when you add a reader.
 
-The range this version fits is in `module.json`: WittyMediaServer 0.9.0-alpha through 0.9.x, module API 6. The server takes modules made for its own series only: this version is for 0.9 servers, and servers 0.8.x keep the 0.4.x line. How modules work on the server is in its [docs/MODULES.md](https://github.com/wittywilla/WittyMediaServer/blob/v0.9.0-alpha/docs/MODULES.md).
+The range this version fits is in `witty.json`: WittyMediaServer 0.10.0-alpha, module API 7. The readers list the `reader.ink` feature as optional, so they open books without WittyInk too, but then keep the pen's choices on each reader's own device.
 
 ## What it needs
 
-React 18 or newer, which the app provides. It has no other dependencies.
-
-## Platforms
-
-It's one browser bundle for every system the server runs on, and it runs on whichever device opens the server. It has been seen working inside the readers in a desktop browser, against a test server on Linux. It also runs in the WittyReader app. Safari, real phones and real TVs have not been tried.
+Nothing runs while nobody reads: the module's one program starts when a reader asks for your pen settings and stops half a minute later. The kit needs React 18 or newer, which the reader provides.
 
 ## Building and testing
 
-You need Node.js 22, as CI uses, and Go for the manifest check. In a worktree, first run WittyMediaServer's `scripts/dev-modules.mjs` (or the copy its `--root` option keeps in the folder above the repositories). It writes only links that git ignores, so the checkout builds against the repositories beside it.
+You need Rust 1.95 or newer and Node.js 22 or newer.
 
 ```bash
-npm install
+cargo fmt --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+npm test
 ```
 
 ```bash
-npm run build:bundle
+cargo install --git https://github.com/wittywilla/WittyModule --branch sdk/witty-0.10 witty-cli --locked
+witty check --strict
+witty test
 ```
 
-That makes one script and one stylesheet, as a server installs them, with WittyModule's builder (`kit/web/build-bundle.mjs` in a WittyModule checkout beside this one, or wherever `WITTYMODULE` names). To check the manifest:
+`npm test` checks the kit's logic (the host adapter, handwriting maths, preferences, undo, notes, focus) and that `witty.json`, `settings.json`, `screens.json` and the `reader.ink` contract agree. What became what in the move from 0.9, the decision on where the shared settings live, and the routes every reader module has are in [docs/RUST-PORT.md](docs/RUST-PORT.md). The guide for developers is in [wiki/](wiki/Home.md).
 
-```bash
-go run github.com/wittywilla/wittymodule/cmd/wittymodule check .
-```
+To use the kit in a reader, depend on it by git tag and build the reader's host with `adaptHost(witty, await readerHost(witty))`, then wrap the reader in `HostContext.Provider`.
 
-`npm test` checks `sdui.json` and the bookshelf's sorting. CI checks the manifest and builds the bundle.
+## In every app: its screens
 
-To use it in another app, wrap a reader in `HostContext.Provider` with a `ReaderHost`. The guide for developers is in [wiki/](wiki/Home.md): [Reader host](wiki/Reader-host.md), [Building blocks](wiki/Building-blocks.md) and [Styling](wiki/Styling.md).
-
-## In every app: its server-driven UI
-
-It carries the pages a server shows for books, in its own `sdui.json`, made of the server's catalogue so every app draws them in every look:
-
-- **A books library** (`wittyink-library`): Continue reading, then the bookshelf. The web and desktop apps draw the bookshelf (`wittyink.bookshelf`): Books, Series and Authors, sorting, All, Reading or Finished, books, PDFs or comics, and find. Televisions and phones get every cover in a grid.
-- **Books** (`wittyink-books`): Continue reading, then what's new in each books and audiobooks library.
-- **A book's page** (`wittyink-book`): Read, Continue reading or Read again, Download, Share, and more like it.
-- **Settings, Reading** (each profile's own): handwriting, and what each highlight colour means.
-- Two rows for the page editor's gallery: Continue reading, and new books in each library.
-
-**Stays in WittyInk's own code:** the reading tools themselves (highlights, notes and their export, handwriting, definitions) inside the readers, and the bookshelf on the web.
-
-The file is checked with `wittymodule check` and described in WittyMediaServer's [docs/SDUI-MODULES.md](https://github.com/wittywilla/WittyMediaServer/blob/v0.9.0-alpha/docs/SDUI-MODULES.md).
-
-**Working on a Mac?** Start with WittyMediaServer's [MAC-START-HERE.md](https://github.com/wittywilla/WittyMediaServer/blob/v0.9.0-alpha/MAC-START-HERE.md): what to install, what to clone, and every Mac task in order: this module's is item 7.1 (wittywilla/WittyMediaServer#571).
+`screens.json` is the module's screens file: a books library (Continue reading, a finder, then Books with filters for format and reading state, Series and Authors), the Books page, a book's page and two rows for the page editor's gallery. They are made of the server's own sources, so every app draws them the same, a television too. The Reading settings are in `settings.json`.
 
 ## Licence
 
@@ -85,27 +68,12 @@ GNU Affero General Public License v3.0 (or later): see [LICENSE](LICENSE) and [N
 WittyInk is part of the WittyMediaServer project: [server repository](https://github.com/wittywilla/WittyMediaServer), [wittymediaserver.com](https://wittymediaserver.com).
 
 
-<!-- module-kit -->
-## Releasing
+<!-- witty -->
+## Releases
 
-A version tag builds the bundle for the browser, signs the checksum list, and publishes a release that servers can install.
-
-Versions move in small steps as work lands. `go run github.com/wittywilla/wittymodule/cmd/wittymodule@v0.6.0 bump .` raises it
-everywhere it is written (add `-part minor` for a bigger step). A bump isn't a release: nothing is
-tagged or published until you tag it. CI fails when code changed since the last tag and the version
-didn't, because tags never move.
-
-To release:
-
-1. Check that `version` in `module.json` is the one to publish, with the bump committed.
-2. Tag that commit and push the tag: `git tag vX.Y.Z`, then `git push origin vX.Y.Z`. A tag with a
-   suffix, such as `v1.2.0-beta`, is published as a prerelease.
-3. Watch the *Actions* tab. The signing step uses the `WMS_SIGNING_KEY` secret of the `release` environment, and nothing is published without it.
-
-To take a version back, run the *withdraw* workflow from the *Actions* tab. It adds the version to a signed list on the release tagged `withdrawals`, which servers read.
-
-Licensed under AGPL-3.0-or-later: see [LICENSE](LICENSE) and [NOTICE](NOTICE).
-<!-- /module-kit -->
+A `v<version>` tag that matches `witty.json` builds the packages, signs them and publishes a release
+(`.github/workflows/release.yml`). The *withdraw* workflow on the *Actions* tab takes a version back.
+<!-- /witty -->
 
 ## Legal
 
