@@ -133,6 +133,7 @@ html.tv-mode .rd-range { height: 48px; }
 .ep-del:hover { color: var(--danger); background: var(--bg-3); }
 
 .ep-labels { margin: 0 4px 10px; font-size: 14px; border: 1px solid var(--border); border-radius: 12px; padding: 0 12px; background: var(--bg); }
+.ep-files { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 4px 4px; padding-top: 12px; border-top: 1px solid var(--border); }
 .ep-labels summary { cursor: pointer; padding: 10px 0; font-weight: 600; color: var(--fg-2); list-style-position: inside; }
 .ep-labels[open] { padding-bottom: 10px; }
 .ep-labels p { margin: 0 0 8px; }

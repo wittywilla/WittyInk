@@ -35,11 +35,14 @@ export type Definition = { word?: string; phonetic?: string; meanings?: { partOf
  * | addAnnotation | POST /reader/{item}/annotations | the annotation without `id` and `created` | `{ annotation: Ann }` |
  * | updateAnnotation | PUT /reader/{item}/annotations/{id} | the fields to change | `{}` |
  * | removeAnnotation | DELETE /reader/{item}/annotations/{id} | | `{}` |
- * | getReaderSettings | GET /reader/settings | | `{ values, define? }` |
+ * | getReaderSettings | GET /reader/settings | | `{ values, define?, files? }` |
  * | putReaderSettings | PUT /reader/settings | `{ values }` | `{ values }` |
  * | define | GET /reader/define?word= | | `{ definitions: Definition[] }` |
+ * | saveNotesFile | GET /reader/{item}/notes.json | | the file of docs/FORMAT.md, for this book |
+ * | addNotesFile | POST /reader/{item}/notes.json | such a file | `{ added: number }` |
  *
  * `define` in the settings answer says the module has a dictionary; the kit offers Define only then.
+ * `files` says it answers the last two; the kit offers saving a file and bringing it back only then.
  */
 export const OP = {
   listAnnotations: 'listAnnotations',
@@ -49,6 +52,8 @@ export const OP = {
   getReaderSettings: 'getReaderSettings',
   putReaderSettings: 'putReaderSettings',
   define: 'define',
+  saveNotesFile: 'saveNotesFile',
+  addNotesFile: 'addNotesFile',
 } as const
 
 /** The most a module keeps of one person's reader settings, written out as JSON. */
@@ -104,6 +109,13 @@ export interface ReaderHost extends Omit<BaseHost, 'report'> {
   }
   /** Only when the reader module has a dictionary: the Define button is left out otherwise. */
   define?(word: string): Promise<Definition[]>
+  /** Only when the reader module reads and writes files of notes (docs/FORMAT.md). */
+  notesFile?: {
+    /** This book's notes as such a file. */
+    make(): Promise<string>
+    /** Adds the notes of a file to this book and says how many were new. */
+    add(text: string): Promise<number>
+  }
   report(level: 'error' | 'warn', message: string, detail?: { stack?: string; page?: string }): void
   /**
    * The person's reader settings: the reader's own choices and the study tools' (handwriting, colour
@@ -138,10 +150,12 @@ export async function adaptHost(witty: Bridge, base: BaseHost): Promise<ReaderHo
   // The settings, and whether the module has a dictionary.
   let values: Record<string, unknown> = {}
   let dictionary = false
+  let files = false
   try {
     const got = await witty.call(OP.getReaderSettings)
     values = got?.values ?? {}
     dictionary = got?.define === true
+    files = got?.files === true
   } catch {
     // Nothing is saved, or the module can't say: the reader starts with its own defaults.
   }
@@ -208,5 +222,19 @@ export async function adaptHost(witty: Bridge, base: BaseHost): Promise<ReaderHo
     save: async (file) => (typeof witty.save === 'function' ? (await witty.save(file), true) : false),
   }
   if (dictionary) host.define = async (word) => (await witty.call(OP.define, { query: { word } })).definitions ?? []
+  if (files) {
+    host.notesFile = {
+      make: async () => JSON.stringify(await witty.call(OP.saveNotesFile, { path }), null, 2) + '\n',
+      add: async (text) => {
+        let file: unknown
+        try {
+          file = JSON.parse(text)
+        } catch {
+          throw new Error('This isn’t a file of notes')
+        }
+        return Number((await witty.call(OP.addNotesFile, { path, body: file }))?.added) || 0
+      },
+    }
+  }
   return host
 }
