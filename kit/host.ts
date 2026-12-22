@@ -21,7 +21,7 @@ export type Ann = {
   quote: string; prefix: string; suffix: string; color: string; note: string; data?: string; created: number
 }
 
-export type EpubInfo = { spine: string[]; toc: { title: string; href: string }[]; words: number[] }
+export type EpubInfo = { spine: string[]; toc: { title: string; href: string }[]; words: number[]; language?: string }
 export type SearchHit = { chapter: number; snippet: string; quote: string; prefix: string }
 export type Definition = { word?: string; phonetic?: string; meanings?: { partOfSpeech: string; definitions: { definition: string; example?: string }[] }[] }
 
@@ -68,9 +68,9 @@ export interface Bridge {
   close(): Promise<unknown>
   storage?: { get(key: string): Promise<any>; set(key: string, value: unknown): Promise<unknown> }
   save?(file: SavedFile): Promise<unknown>
-  /** Coming in the next SDK revision: copies text (at most 1 MiB) to the clipboard. */
+  /** Copies text (at most 1 MiB) to the clipboard. */
   copy?(what: { text: string }): Promise<{ copied: boolean }>
-  /** Coming in the next SDK revision: opens an http, https or mailto address outside the app. */
+  /** Opens an http, https or mailto address outside the app. */
   open?(what: { url: string }): Promise<{ opened: boolean }>
 }
 
@@ -82,6 +82,10 @@ export interface BaseHost {
   reading?: string
   start: number
   saveProgress(position: number, total: number): void
+  /** Saves a place that waits, now. */
+  flushProgress?(): void
+  /** Why the book can't be read, to say so: it is damaged, or a tool is missing. */
+  failure?: { message: string; code?: string; status?: number; fix?: string }
   pdf?: { url?: string; data?: Uint8Array; wasmUrl?: string; iccUrl?: string }
   comic?: { pages: number; pageUrl(n: number): string | Promise<string> }
   epub?: { info: EpubInfo; chapterUrl(path: string): string | Promise<string>; chapterHtml?(path: string): Promise<string>; search(q: string): Promise<SearchHit[]> }
@@ -109,9 +113,9 @@ export interface ReaderHost extends Omit<BaseHost, 'report'> {
   settings: { get(): Record<string, unknown>; save(values: Record<string, unknown>): void }
   /** What the kit keeps on this device for this person: handwriting tools, colour meanings. */
   local: { get(key: (typeof LOCAL_KEYS)[number]): unknown; set(key: (typeof LOCAL_KEYS)[number], value: unknown): void }
-  /** Copies text. False when the app can't. TODO: uses witty.copy as soon as the SDK has it. */
+  /** Copies text. False when the app can't. The bridge takes at most 1 MiB. */
   copy(text: string): Promise<boolean>
-  /** Opens an address outside the app. False when the app can't. TODO: uses witty.open as soon as the SDK has it. */
+  /** Opens an address outside the app. False when the app can't. */
   open(url: string): Promise<boolean>
   /** Saves a file the person asked for (notes as Markdown); false when the app can't. */
   save(file: SavedFile): Promise<boolean>
@@ -184,9 +188,23 @@ export async function adaptHost(witty: Bridge, base: BaseHost): Promise<ReaderHo
         if (witty.storage) void quiet(witty.storage.set(k, v))
       },
     },
-    // TODO(SDK rev with witty.copy and witty.open): nothing happens until the bridge has them.
-    copy: async (text) => (typeof witty.copy === 'function' ? (await witty.copy({ text: text.slice(0, 1 << 20) })).copied === true : false),
-    open: async (url) => (typeof witty.open === 'function' && /^(https?:\/\/|mailto:)/i.test(url) && url.length <= 2048 ? (await witty.open({ url })).opened === true : false),
+    copy: async (text) => {
+      try {
+        return (await witty.copy?.({ text }))?.copied === true
+      } catch {
+        return false
+      }
+    },
+    open: async (url) => {
+      // Only web and mail addresses leave the app, whatever a book links to.
+      if (!/^(https?:\/\/|mailto:)/i.test(url) || url.length > 2048) return false
+      try {
+        return (await witty.open?.({ url }))?.opened === true
+      } catch {
+        // An address the app doesn't open, or it was refused.
+        return false
+      }
+    },
     save: async (file) => (typeof witty.save === 'function' ? (await witty.save(file), true) : false),
   }
   if (dictionary) host.define = async (word) => (await witty.call(OP.define, { query: { word } })).definitions ?? []
