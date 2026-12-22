@@ -9,7 +9,7 @@ What changed in WittyInk, newest first. What changed before it had a repository 
 
 - **Made for WittyMediaServer 0.10, module API 7.** `witty.json`, `screens.json` and `settings.json` replace `module.json`, `integration.json` and `sdui.json`; a Rust program (on demand, 16 MB, stopped half a minute after the last call) answers the new `reader.ink` shared feature.
 - **One handwriting and highlight setting for every reader.** The pen's behaviour and what each highlight colour means are WittyInk's person settings, and the readers merge them into their own reader settings through `reader.ink` (`crates/witty-ink` is what a reader module links). `docs/RUST-PORT.md` says why this and not a copy in each reader.
-- **The books library is screens, not a web view.** Continue reading, a finder, Books (filters for format and reading state, order by title or when added), Series and Authors, drawn by every app the same.
+- **The books library is screens, not a web view.** Continue reading, a finder that narrows the shelf as you type, Books (filters for format and reading state, order by title, author, when added or year), Series and Authors, drawn by every app the same.
 
 ### Changed
 

@@ -30,7 +30,8 @@
           "id": "find",
           "component": "SearchBox",
           "props": {
-            "placeholder": "Find a book, a series or an author"
+            "placeholder": "Find a book, a series or an author",
+            "target": "all"
           }
         },
         {
@@ -59,7 +60,9 @@
                     ],
                     "sorts": [
                       "title",
-                      "added"
+                      "creator",
+                      "added",
+                      "year"
                     ]
                   }
                 },

@@ -11,7 +11,7 @@ publish.workspace = true
 [dependencies]
 serde_json = "1"
 tokio = { version = "1", features = ["macros", "rt"] }
-witty = { git = "https://github.com/wittywilla/WittyModule", rev = "ac2013ed3f3ed406ed2718d278d5e81e1fc5fdd3" }
+witty = { git = "https://github.com/wittywilla/WittyModule", rev = "df31e3da47d1c3977972102b1b7aafa4735c1ef4" }
 witty-ink = { path = "../witty-ink" }
 
 [lints]
