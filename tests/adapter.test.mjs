@@ -158,3 +158,13 @@ test("the base host's book, pages and progress are kept", async () => {
   assert.equal(host.epub, epub)
   assert.equal(host.book, book)
 })
+
+test('files of notes are there only when the module says so, and go to its own routes', async () => {
+  assert.equal((await adaptHost(bridge({ getReaderSettings: { values: {} } }).witty, base())).notesFile, undefined)
+  const file = { format: 'witty-notes', version: 1, books: [] }
+  const { witty } = bridge({ getReaderSettings: { values: {}, files: true }, saveNotesFile: file, addNotesFile: { added: 3 } })
+  const host = await adaptHost(witty, base())
+  assert.deepEqual(JSON.parse(await host.notesFile.make()), file)
+  assert.equal(await host.notesFile.add(JSON.stringify(file)), 3)
+  await assert.rejects(host.notesFile.add('not one'), /file of notes/)
+})

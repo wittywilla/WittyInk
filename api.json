@@ -1,0 +1,486 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "WittyInk",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/notes.json": {
+      "get": {
+        "operationId": "saveNotes",
+        "summary": "The person's notes as a file to bring back.",
+        "description": "Highlights, notes, bookmarks, handwriting and places of every reader that is there, in the format of docs/FORMAT.md. The filters narrow it.",
+        "x-witty-auth": "user",
+        "x-witty-max-answer": "64MB",
+        "parameters": [
+          {
+            "name": "item",
+            "in": "query",
+            "required": false,
+            "description": "Only this book's notes: its item.",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "description": "Only these, separated by commas: highlight, note (anything with something written on it), bookmark, ink.",
+            "schema": {
+              "type": "string",
+              "maxLength": 60
+            }
+          },
+          {
+            "name": "colour",
+            "in": "query",
+            "required": false,
+            "description": "Only highlights of these colours, separated by commas: yellow, green, blue, pink or #rrggbb.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "noted",
+            "in": "query",
+            "required": false,
+            "description": "1: only notes with something written on them.",
+            "schema": {
+              "type": "string",
+              "maxLength": 1
+            }
+          },
+          {
+            "name": "chapter",
+            "in": "query",
+            "required": false,
+            "description": "Only this chapter or page, counting from 0.",
+            "schema": {
+              "type": "string",
+              "maxLength": 10
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Only notes with every one of these words.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotesFile"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A filter isn't one.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nobody is signed in.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is nothing to save, or this profile may not read.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "More notes than one file holds: save one book at a time.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server failed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "A reader's notes couldn't be read, so no file is made without them.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notes.md": {
+      "get": {
+        "operationId": "saveNotesMarkdown",
+        "summary": "The person's notes as Markdown.",
+        "description": "By book and chapter or page: quotes with what their colour means and what was written on them, bookmarks, and how many strokes of handwriting there are. The filters narrow it.",
+        "x-witty-auth": "user",
+        "x-witty-max-answer": "64MB",
+        "parameters": [
+          {
+            "name": "item",
+            "in": "query",
+            "required": false,
+            "description": "Only this book's notes: its item.",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "description": "Only these, separated by commas: highlight, note (anything with something written on it), bookmark, ink.",
+            "schema": {
+              "type": "string",
+              "maxLength": 60
+            }
+          },
+          {
+            "name": "colour",
+            "in": "query",
+            "required": false,
+            "description": "Only highlights of these colours, separated by commas: yellow, green, blue, pink or #rrggbb.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "noted",
+            "in": "query",
+            "required": false,
+            "description": "1: only notes with something written on them.",
+            "schema": {
+              "type": "string",
+              "maxLength": 1
+            }
+          },
+          {
+            "name": "chapter",
+            "in": "query",
+            "required": false,
+            "description": "Only this chapter or page, counting from 0.",
+            "schema": {
+              "type": "string",
+              "maxLength": 10
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Only notes with every one of these words.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "text/markdown": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A filter isn't one.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nobody is signed in.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is nothing to save, or this profile may not read.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "More notes than one file holds: save one book at a time.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server failed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "A reader's notes couldn't be read, so no file is made without them.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "NotesFile": {
+        "type": "object",
+        "required": [
+          "format",
+          "version",
+          "books"
+        ],
+        "properties": {
+          "format": {
+            "type": "string",
+            "enum": [
+              "witty-notes"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1
+          },
+          "saved": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "meanings": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 40
+            }
+          },
+          "books": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "title",
+                "notes"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "author": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "year": {
+                  "type": "integer"
+                },
+                "format": {
+                  "type": "string",
+                  "maxLength": 20
+                },
+                "fingerprint": {
+                  "type": "object",
+                  "required": [
+                    "sha256",
+                    "size"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "sha256": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    },
+                    "size": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                },
+                "place": {
+                  "type": "object",
+                  "required": [
+                    "position",
+                    "total",
+                    "done"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "position": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "total": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "done": {
+                      "type": "boolean"
+                    },
+                    "at": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                },
+                "notes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "kind",
+                      "chapter",
+                      "pos"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "kind": {
+                        "enum": [
+                          "bookmark",
+                          "highlight",
+                          "ink"
+                        ]
+                      },
+                      "chapter": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "pos": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "quote": {
+                        "type": "string",
+                        "maxLength": 4000
+                      },
+                      "prefix": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "suffix": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "color": {
+                        "type": "string",
+                        "maxLength": 7
+                      },
+                      "note": {
+                        "type": "string",
+                        "maxLength": 10000
+                      },
+                      "data": {
+                        "type": "string",
+                        "maxLength": 262144
+                      },
+                      "created": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "Problem": {
+        "type": "object",
+        "description": "Why a call failed.",
+        "required": [
+          "title",
+          "status"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

@@ -36,13 +36,17 @@ test('the manifest provides reader.ink and runs one process, only when a reader 
   assert.equal(manifest.api, '7')
   assert.deepEqual(Object.keys(manifest.processes), ['main'])
   assert.equal(manifest.processes.main.run, 'on-demand')
-  assert.ok(manifest.processes.main.limits.memory.endsWith('MB') && parseInt(manifest.processes.main.limits.memory) <= 16)
+  assert.ok(manifest.processes.main.limits.memory.endsWith('MB') && parseInt(manifest.processes.main.limits.memory) <= 96)
   assert.deepEqual(manifest.provides, [{ name: 'reader.ink', version: contract.version, contract: 'schemas/reader.ink.json', process: 'main', label: manifest.provides[0].label }])
   assert.equal(contract.name, 'reader.ink')
-  assert.deepEqual(manifest.permissions.map((p) => p.capability), ['features.provide'])
+  assert.deepEqual(manifest.permissions.map((p) => p.capability), ['features.provide', 'features.use'])
   assert.deepEqual(manifest.permissions[0].features, ['reader.ink'])
+  const readers = ['notes.ebook', 'notes.comic', 'notes.pdf']
+  assert.deepEqual(manifest.permissions[1].features, readers)
+  assert.deepEqual(manifest.uses.map((u) => [u.name, u.optional]), readers.map((n) => [n, true]), 'a reader that is not there is left out')
+  for (const n of readers) assert.equal(json(`schemas/${n}.json`).name, n)
   assert.equal(manifest.views, undefined, 'the bookshelf is screens, not a web view')
-  for (const f of [manifest.settings, ...manifest.ui.documents, manifest.provides[0].contract, manifest.description]) assert.ok(existsSync(join(root, f)), f)
+  for (const f of [manifest.settings, ...manifest.ui.documents, manifest.routes, manifest.provides[0].contract, manifest.description]) assert.ok(existsSync(join(root, f)), f)
 })
 
 test('the settings are the kit\'s study tools, each the person\'s own, on the page the manifest names', () => {
@@ -137,11 +141,33 @@ test('every page and section has a prefix of the module, and the pages a remote 
   for (const p of screens.pages) assert.ok(p.id.startsWith('wittyink'), p.id)
   for (const p of screens.pages) {
     let cards = 0
-    walk(p.sections, (s) => s.source && (s.component === 'Shelf' || s.component === 'Grid') && cards++)
+    walk(p.sections, (s) => s.source && ['Shelf', 'Grid', 'List'].includes(s.component) && cards++)
     assert.ok(cards > 0, `${p.id} has cards to select`)
   }
   assert.equal(screens.navigation[0].page, 'wittyink-books')
   assert.ok(pages[screens.navigation[0].page])
+})
+
+test('the notes page: narrowed by kind, a written note, book and colour, saved and brought back', () => {
+  const page = pages['wittyink-notes']
+  const lists = [], own = new Set(screens.sources.map((s) => s.type))
+  let bring
+  walk(page.sections, (s) => {
+    if (s.component === 'List') lists.push(s)
+    if (s.component === 'Button') bring = s.props
+  })
+  for (const l of lists) assert.ok(own.has(l.source.type), l.source.type)
+  const notes = lists.filter((l) => l.source.type === 'wittyink.notes')
+  assert.deepEqual(notes.map((l) => l.source.noted ? 'noted' : l.source.kind), [undefined, 'highlight', 'noted', 'bookmark', 'ink'])
+  for (const l of notes) {
+    assert.ok(l.props.emptyText, l.id)
+    let finds = 0
+    walk(page.sections, (s) => s.component === 'SearchBox' && s.props.target === l.id && finds++)
+    assert.equal(finds, 1, l.id)
+  }
+  assert.equal(bring.op, 'wittyink:notes.import')
+  assert.deepEqual(bring.upload.accept, ['.json'])
+  assert.ok(screens.commands.some((c) => c.op === bring.op))
 })
 
 const sdk = process.env.WITTY_SDK
@@ -156,6 +182,7 @@ test('with the SDK checkout: every source, card style and icon the screens use i
   }
   for (const p of screens.pages) { used.icons.add(p.icon); walk(p.sections, scan) }
   for (const n of screens.navigation) used.icons.add(n.icon)
+  for (const s of screens.sources) sources.add(s.type)
   for (const s of used.sources) assert.ok(sources.has(s), `source ${s}`)
   for (const i of used.icons) assert.ok(icons.has(i), `icon ${i}`)
 })

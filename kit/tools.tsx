@@ -2,7 +2,7 @@
 // Copyright (C) 2026 WittyWilla and contributors
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Ann, BookMeta, ReaderHost } from './host'
-import { notesMarkdown } from './notes'
+import { notesMarkdown, notesName, wanted, type NoteFilter } from './notes'
 import { HostContext, useHost } from './context'
 import { laterSaver } from './settings'
 import { UndoHistory } from './history'
@@ -14,7 +14,7 @@ import { roveKey } from './roving'
 import { MARKER_COLORS } from './inkmath'
 
 export type { Ann } from './host'
-export { cite, notesMarkdown } from './notes'
+export { cite, notesMarkdown, notesName } from './notes'
 
 // What the EPUB and PDF readers share: the account's annotations with undo,
 // highlight colours and their meanings, the notes panel, definitions,
@@ -71,7 +71,9 @@ export function useAnnotations() {
   }
   const undo = async () => { const op = history.current.undo(); if (!op) return; await apply(op, true); setHistory((h) => h + 1) }
   const redo = async () => { const op = history.current.redo(); if (!op) return; await apply(op, false); setHistory((h) => h + 1) }
-  return { anns, create, add, update, remove, undo, redo, canUndo: history.current.canUndo, canRedo: history.current.canRedo }
+  // The notes as they are kept now: after a file of notes was added.
+  const reload = async () => { try { setAnns(await host.annotations.list()) } catch (e: any) { toast(e.message) } }
+  return { anns, reload, create, add, update, remove, undo, redo, canUndo: history.current.canUndo, canRedo: history.current.canRedo }
 }
 
 // ---------------------------------------------------------------- labels
@@ -203,7 +205,7 @@ export function Define({ word, onClose }: { word: string; onClose: () => void })
 
 /** Saves the notes as a Markdown file through the app (the view can't download by itself). */
 export async function exportNotes(host: Pick<ReaderHost, 'save' | 'toast'>, it: BookMeta, anns: Ann[], labels: Record<string, string>, heading: (c: number) => string) {
-  const name = `${it.title.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').trim() || 'Book'} - notes.md`
+  const name = notesName(it, 'md')
   const saved = await host.save({ name, type: 'text/markdown', data: notesMarkdown(it, anns, labels, heading) }).catch(() => false)
   if (!saved) host.toast('The notes could not be saved here')
 }
@@ -218,22 +220,25 @@ export function NotesPanel({ anns, labels, setLabel, place, open, remove }: {
   anns: Ann[]; labels: Record<string, string>; setLabel: (c: string, v: string) => void
   place: (chapter: number) => string; open: (a: Ann) => void; remove: (a: Ann) => void
 }) {
-  const [f, setF] = useState({ kind: 'all', color: '', text: '' })
+  const [f, setF] = useState<NoteFilter>({ kind: 'all', color: '', text: '', chapter: null })
   const [limit, setLimit] = useState(NOTES_PAGE)
   const used = [...new Set(anns.filter((a) => a.kind === 'highlight').map((a) => a.color))]
-  const shown = anns.filter((a) => {
-    if (a.kind === 'ink') return false // listed per chapter below
-    if (f.kind === 'ink' || (f.kind === 'highlight' && a.kind !== 'highlight') || (f.kind === 'note' && !a.note) || (f.kind === 'bookmark' && a.kind !== 'bookmark')) return false
-    if (f.color && a.color !== f.color) return false
-    return !f.text || `${a.quote} ${a.note} ${labels[a.color] || ''}`.toLowerCase().includes(f.text.toLowerCase())
-  })
-  const inkGroups = (f.kind === 'all' || f.kind === 'ink') && !f.color && !f.text ? [...new Set(anns.filter((a) => a.kind === 'ink').map((a) => a.chapter))] : []
+  const chapters = [...new Set(anns.map((a) => a.chapter))].sort((a, b) => a - b)
+  const all = anns.filter((a) => wanted(a, f, labels))
+  const shown = all.filter((a) => a.kind !== 'ink') // handwriting is listed per chapter below
+  const inkGroups = [...new Set(all.filter((a) => a.kind === 'ink').map((a) => a.chapter))]
   return (
     <>
       <div className="rd-chips" role="radiogroup" aria-label="Show">{([['all', 'All'], ['highlight', 'Highlights'], ['note', 'Notes'], ['bookmark', 'Bookmarks'], ['ink', 'Handwriting']] as const).map(([v, l]) => (
         <button key={v} role="radio" aria-checked={f.kind === v} className={f.kind === v ? 'active' : ''} onClick={() => { setF({ ...f, kind: v }); setLimit(NOTES_PAGE) }}>{l}</button>
       ))}</div>
       <input className="input rd-search" type="search" value={f.text} onChange={(e) => { setF({ ...f, text: e.target.value }); setLimit(NOTES_PAGE) }} placeholder="Filter notes" aria-label="Filter notes" />
+      {chapters.length > 1 && (
+        <select className="select rd-search" value={f.chapter ?? ''} aria-label="Show notes from" onChange={(e) => { setF({ ...f, chapter: e.target.value === '' ? null : Number(e.target.value) }); setLimit(NOTES_PAGE) }}>
+          <option value="">The whole book</option>
+          {chapters.map((c) => <option key={c} value={c}>{place(c)}</option>)}
+        </select>
+      )}
       {used.length > 0 && (
         <details className="ep-labels">
           <summary>Colours{f.color ? ' (filtered)' : ''}</summary>
@@ -286,6 +291,44 @@ export function NotesPanel({ anns, labels, setLabel, place, open, remove }: {
   )
 }
 
+// Under the notes: saving them as Markdown, saving them as a file that comes back (docs/FORMAT.md), and
+// bringing such a file back. What the app or the module can't do isn't shown; a TV has no files to pick.
+export function NotesFiles({ it, anns, labels, heading, reload }: { it: BookMeta; anns: Ann[]; labels: Record<string, string>; heading: (c: number) => string; reload: () => Promise<void> }) {
+  const host = useHost()
+  const pick = useRef<HTMLInputElement | null>(null)
+  const [busy, setBusy] = useState(false)
+  const files = host.notesFile
+  const tv = document.documentElement.classList.contains('tv-mode')
+  const during = (work: () => Promise<void>) => {
+    if (busy) return
+    setBusy(true)
+    work().catch((e: any) => host.toast(e?.message || 'That didn’t work')).finally(() => setBusy(false))
+  }
+  const keep = (f: NonNullable<ReaderHost['notesFile']>) => during(async () => {
+    if (!(await host.save({ name: notesName(it, 'json'), type: 'application/json', data: await f.make() }))) host.toast('The notes could not be saved here')
+  })
+  const bring = (f: NonNullable<ReaderHost['notesFile']>, file: File) => during(async () => {
+    if (file.size > 16 << 20) return host.toast('This file is too large to be notes')
+    const n = await f.add(await file.text())
+    await reload()
+    host.toast(n === 0 ? 'Nothing new in this file' : `Added ${n} ${n === 1 ? 'note' : 'notes'}`)
+  })
+  const bringable = files && !tv
+  if (!anns.length && !bringable) return null
+  return (
+    <div className="ep-files" role="group" aria-label="Notes as files">
+      {anns.length > 0 && <button className="btn sm ghost" disabled={busy} onClick={() => during(() => exportNotes(host, it, anns, labels, heading))}>Save as Markdown</button>}
+      {anns.length > 0 && files && <button className="btn sm ghost" disabled={busy} onClick={() => keep(files)} title="Everything, handwriting too, to bring back here or in another reader">Save as a file</button>}
+      {bringable && <button className="btn sm ghost" disabled={busy} onClick={() => pick.current?.click()}>Bring back from a file</button>}
+      {bringable && <input ref={pick} type="file" accept=".json,application/json" hidden tabIndex={-1} aria-hidden="true" onChange={(e) => {
+        const file = e.target.files?.[0]
+        e.target.value = '' // the same file can be picked again
+        if (file) bring(files, file)
+      }} />}
+    </div>
+  )
+}
+
 // Keeps a pop-up of the given half-width on screen, then nudges it once it
 // has been measured (its width depends on the buttons it shows).
 const clampX = (x: number, half: number) => Math.min(Math.max(Math.min(half, window.innerWidth / 2), x), window.innerWidth - Math.min(half, window.innerWidth / 2))
@@ -302,10 +345,15 @@ function useOnScreen<T extends HTMLElement>(deps: unknown[]) {
   return ref
 }
 
+// Says that a citation was copied, once it was: `onCite` answers what `host.copy` did.
+function cited(done: unknown, toast: (m: string) => void) {
+  Promise.resolve(done).then((ok) => { if (ok !== false) toast('Copied with citation') }, () => {})
+}
+
 // The toolbar over selected text, or under it (y2) when there is no room.
 export function SelectionBar({ x, y, y2 = y + 24, quote, labels, onHighlight, onNote, onDefine, onCite, onSearch, onRead, onClose }: {
   x: number; y: number; y2?: number; quote: string; labels: Record<string, string>; onHighlight: (c: string) => void; onNote: () => void
-  onDefine?: (w: string) => void; onCite: () => void; onSearch: (q: string) => void; onRead?: () => void; onClose: () => void
+  onDefine?: (w: string) => void; onCite: () => unknown; onSearch: (q: string) => void; onRead?: () => void; onClose: () => void
 }) {
   const host = useHost()
   const { toast } = host
@@ -324,7 +372,7 @@ export function SelectionBar({ x, y, y2 = y + 24, quote, labels, onHighlight, on
       <button onClick={onNote}>Note</button>
       {onDefine && quote.trim().split(/\s+/).length <= 3 && <button onClick={then(() => onDefine(quote.trim()))}>Define</button>}
       <button onClick={then(() => { void host.copy(quote).then((ok) => { if (ok) toast('Copied') }) })}>Copy</button>
-      <button onClick={then(() => { onCite(); toast('Copied with citation') })} title="Copy with author, title and place">Cite</button>
+      <button onClick={then(() => { cited(onCite(), toast) })} title="Copy with author, title and place">Cite</button>
       <button onClick={then(() => onSearch(quote.trim().slice(0, 80)))}>Search</button>
       {onRead && <button onClick={then(onRead)}>Read aloud</button>}
       {more && <div className="ep-pop-more"><Palette current="" labels={labels} onPick={onHighlight} /></div>}
@@ -335,7 +383,7 @@ export function SelectionBar({ x, y, y2 = y + 24, quote, labels, onHighlight, on
 // Colour, note, citation and removal for one highlight.
 export function HighlightEditor({ ann, x, y, labels, onColor, onNote, onCite, onRemove, onDone }: {
   ann: Ann; x: number; y: number; labels: Record<string, string>; onColor: (c: string) => void; onNote: (n: string) => void
-  onCite: () => void; onRemove: () => void; onDone: () => void
+  onCite: () => unknown; onRemove: () => void; onDone: () => void
 }) {
   const { toast } = useHost()
   const ref = useOnScreen<HTMLDivElement>([x, y])
@@ -346,7 +394,7 @@ export function HighlightEditor({ ann, x, y, labels, onColor, onNote, onCite, on
       <textarea className="input" rows={4} placeholder="Add a note…" defaultValue={ann.note} autoFocus
         onBlur={(e) => { if (e.target.value !== ann.note) onNote(e.target.value) }} aria-label="Note" />
       <div className="ep-colors">
-        <button className="btn sm ghost" onClick={() => { onCite(); toast('Copied with citation') }}>Cite</button>
+        <button className="btn sm ghost" onClick={() => { cited(onCite(), toast) }}>Cite</button>
         <button className="btn sm danger" onClick={onRemove}>Remove</button>
         <span className="grow" />
         <button className="btn sm primary" onClick={onDone}>Done</button>
