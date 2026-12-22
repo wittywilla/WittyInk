@@ -84,6 +84,8 @@ test('the library page: continue reading first, then the shelf, with a stop for 
   const kinds = []
   walk(lib.sections, (s) => kinds.push(s.component))
   assert.ok(kinds.includes('SearchBox') && kinds.includes('FilterBar') && kinds.includes('Tabs'))
+  const find = lib.sections.find((s) => s.component === 'SearchBox')
+  assert.equal(find.props.target, 'all', 'finding narrows the shelf in place')
   const grid = []
   walk(lib.sections, (s) => s.component === 'Grid' && grid.push(s))
   assert.equal(grid.length, 1)
@@ -92,7 +94,7 @@ test('the library page: continue reading first, then the shelf, with a stop for 
   assert.ok(grid[0].props.emptyText && grid[0].props.emptyHint)
 })
 
-test('the library narrows to books, PDFs and comics, sorts by title and by when it was added, and groups by series and author', () => {
+test('the library narrows to books, PDFs and comics, sorts by title, author, when it was added and year, and groups by series and author', () => {
   const lib = pages['wittyink-library']
   let bar, series, authors
   walk(lib.sections, (s) => {
@@ -101,7 +103,7 @@ test('the library narrows to books, PDFs and comics, sorts by title and by when 
     if (s.source?.author === '$each') authors = s
   })
   assert.ok(bar.props.fields.includes('format') && bar.props.fields.includes('reading'))
-  assert.deepEqual(bar.props.sorts, ['title', 'added'])
+  assert.deepEqual(bar.props.sorts, ['title', 'creator', 'added', 'year'])
   assert.equal(series.repeat.over, 'bookSeries')
   assert.equal(authors.repeat.over, 'bookAuthors')
   assert.equal(authors.source.sort, 'series', 'an author\'s books go by series, then number')
