@@ -29,7 +29,7 @@ function bridge(routes = {}, more = {}) {
 }
 
 test('the operation ids are the names the reader modules put in api.json', () => {
-  assert.deepEqual(Object.values(OP).sort(), ['addAnnotation', 'define', 'getReaderSettings', 'listAnnotations', 'putReaderSettings', 'removeAnnotation', 'updateAnnotation'])
+  assert.deepEqual(Object.values(OP).sort(), ['addAnnotation', 'addNotesFile', 'define', 'getReaderSettings', 'listAnnotations', 'putReaderSettings', 'removeAnnotation', 'saveNotesFile', 'updateAnnotation'])
 })
 
 test('annotations go to the reader module, for the book this view was opened for', async () => {
