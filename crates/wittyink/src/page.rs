@@ -322,7 +322,8 @@ pub async fn export<F: Features<Error = Problem>>(
         b.notes.iter_mut().for_each(|n| n.id = 0);
     }
     books.retain(|b| !b.notes.is_empty() || (everything && b.place.is_some()));
-    if books.is_empty() {
+    // Someone without notes gets an empty file; a book they have none of isn't there.
+    if books.is_empty() && !item.is_empty() {
         return Err(not_found());
     }
     let name = markdown::file_name(if item.is_empty() { "" } else { &books[0].title }, ending);
