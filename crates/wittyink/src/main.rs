@@ -123,7 +123,7 @@ async fn main() -> std::process::ExitCode {
     let mut m = Module::new().routes(routes).feature(FEATURE, "get", get).feature(FEATURE, "put", put);
     for name in SOURCES {
         let lately = lately.clone();
-        m = m.source(&format!("wittyink.{name}"), move |cx, r| source(cx, lately.clone(), name, r));
+        m = m.source(name, move |cx, r| source(cx, lately.clone(), name, r));
     }
     for name in COMMANDS {
         let lately = lately.clone();
