@@ -92,10 +92,12 @@ test('the library page: continue reading first, then the shelf, with a stop for 
   assert.equal(find.props.target, 'all', 'finding narrows the shelf in place')
   const grid = []
   walk(lib.sections, (s) => s.component === 'Grid' && grid.push(s))
-  assert.equal(grid.length, 1)
-  assert.deepEqual(grid[0].source, { type: 'books', library: '$library', filterable: true })
-  assert.equal(grid[0].props.empty, 'message')
-  assert.ok(grid[0].props.emptyText && grid[0].props.emptyHint)
+  assert.deepEqual(grid.map((g) => g.id), ['all', 'comics-all', 'documents-all'], 'one shelf for each kind of library')
+  for (const g of grid) {
+    assert.deepEqual(g.source, { type: 'books', library: '$library', filterable: true })
+    assert.equal(g.props.empty, 'message')
+    assert.ok(g.props.emptyText && g.props.emptyHint)
+  }
 })
 
 test('the library narrows to books, PDFs and comics, sorts by title, author, when it was added and year, and groups by series and author', () => {
