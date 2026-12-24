@@ -35,7 +35,14 @@
           },
           "when": {
             "not": {
-              "flag": "comicsOnly"
+              "any": [
+                {
+                  "flag": "comicsOnly"
+                },
+                {
+                  "flag": "documentsOnly"
+                }
+              ]
             }
           }
         },
@@ -48,6 +55,17 @@
           },
           "when": {
             "flag": "comicsOnly"
+          }
+        },
+        {
+          "id": "documents-find",
+          "component": "SearchBox",
+          "props": {
+            "placeholder": "Find a document or an author",
+            "target": "documents-all"
+          },
+          "when": {
+            "flag": "documentsOnly"
           }
         },
         {
@@ -183,7 +201,14 @@
           ],
           "when": {
             "not": {
-              "flag": "comicsOnly"
+              "any": [
+                {
+                  "flag": "comicsOnly"
+                },
+                {
+                  "flag": "documentsOnly"
+                }
+              ]
             }
           }
         },
@@ -320,6 +345,105 @@
           ],
           "when": {
             "flag": "comicsOnly"
+          }
+        },
+        {
+          "id": "documents",
+          "component": "Tabs",
+          "props": {
+            "style": "segments"
+          },
+          "children": [
+            {
+              "id": "documents-list",
+              "component": "Tab",
+              "props": {
+                "icon": "book",
+                "label": "Documents"
+              },
+              "children": [
+                {
+                  "id": "documents-filters",
+                  "component": "FilterBar",
+                  "props": {
+                    "target": "documents-all",
+                    "fields": [
+                      "format",
+                      "reading"
+                    ],
+                    "sorts": [
+                      "title",
+                      "creator",
+                      "added",
+                      "year"
+                    ]
+                  }
+                },
+                {
+                  "id": "documents-all",
+                  "component": "Grid",
+                  "props": {
+                    "cardStyle": "book",
+                    "empty": "message",
+                    "emptyText": "No documents match.",
+                    "emptyHint": "Change the filters, or add documents to the library's folders and scan it.",
+                    "emptyAction": {
+                      "item": "$library",
+                      "label": "Scan for changes",
+                      "op": "library.scan",
+                      "when": {
+                        "admin": true
+                      }
+                    }
+                  },
+                  "source": {
+                    "type": "books",
+                    "library": "$library",
+                    "filterable": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "documents-authors",
+              "component": "Tab",
+              "props": {
+                "icon": "user",
+                "label": "Authors"
+              },
+              "children": [
+                {
+                  "id": "documents-by-author",
+                  "component": "Shelf",
+                  "props": {
+                    "title": "{each}",
+                    "cardStyle": "book",
+                    "seeAll": "always",
+                    "empty": "hide"
+                  },
+                  "source": {
+                    "type": "books",
+                    "library": "$library",
+                    "author": "$each",
+                    "sort": "series"
+                  },
+                  "repeat": {
+                    "over": "bookAuthors"
+                  }
+                },
+                {
+                  "id": "documents-no-author",
+                  "component": "Text",
+                  "props": {
+                    "role": "caption",
+                    "text": "Each author's documents are shown here."
+                  }
+                }
+              ]
+            }
+          ],
+          "when": {
+            "flag": "documentsOnly"
           }
         }
       ]
