@@ -85,7 +85,7 @@ pub async fn gather<F: Features<Error = Problem>>(readers: &F, item: &str, full:
                 Err(p) if F::absent(&p) => break,
                 Err(p) if full => return Err(p),
                 Err(p) => {
-                    tracing::warn!(cat = "library", feature = name, status = p.status, "a reader's notes couldn't be read");
+                    tracing::warn!(cat = "library", "a reader's notes couldn't be read from {name}: status {}", p.status);
                     break;
                 }
             };
