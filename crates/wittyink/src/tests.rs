@@ -150,13 +150,18 @@ async fn a_file_goes_out_without_ids_and_comes_back() {
     file.meanings.insert("yellow".into(), "Key".into());
     let lately = Lately::default();
     let page = Page { readers: &f, who: &person(), lately: &lately, settings: Values::new() };
-    let r: CommandRequest = serde_json::from_value(json!({ "op": "wittyink:notes.import" })).unwrap();
+    let r: CommandRequest = serde_json::from_value(json!({ "screen": "wittyink" })).unwrap();
     let (_, said) = page.run("notes.import", &r, Some(file.write().into_bytes())).await.unwrap();
     assert_eq!(said["meaningYellow"], "Key", "a colour with no meaning takes the file's");
     assert_eq!(page.run("notes.import", &r, Some(b"{}".to_vec())).await.unwrap_err().status, 400);
     let none = page::export(&f, &Values::new(), 5, "md", |k| if k == "q" { "nowhere".into() } else { String::new() }).await;
     assert_eq!(none.unwrap().1, "", "nothing to save is an empty file");
-    let none = page::export(&f, &Values::new(), 5, "md", |k| if k == "item" { "nowhere".into() } else { String::new() }).await;
+    let none = page::export(&f, &Values::new(), 5, "md", |k| match k {
+        "item" => "b1".into(),
+        "q" => "nowhere".into(),
+        _ => String::new(),
+    })
+    .await;
     assert_eq!(none.unwrap_err().status, 404);
 }
 
