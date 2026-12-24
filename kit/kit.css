@@ -25,11 +25,7 @@
   --ring: 3px;
   --r-control: var(--control-radius, var(--radius, 8px));
   --fast: .15s; --ease: cubic-bezier(.2, .8, .2, 1);
-  color-scheme: light dark;
 }
-/* A reader that says the look's mode on the page has its own controls drawn to match. */
-:root[data-mode='light'] { color-scheme: light; }
-:root[data-mode='dark'] { color-scheme: dark; }
 /* On a TV the focus is seen from the sofa, and everything is a step larger. */
 .tv-mode { --ring: 5px; --target: 3.5rem; --icon: 1.75rem; }
 @media (prefers-reduced-motion: reduce) { :root { --fast: 0s; } }
