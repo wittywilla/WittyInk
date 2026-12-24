@@ -82,7 +82,7 @@
 .rd-empty p { margin: 0; }
 
 .rd-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); padding-bottom: var(--sp-3); }
-.rd-chips button { min-height: var(--target); padding: var(--sp-1) var(--sp-3); border: 1px solid var(--border); border-radius: var(--radius); background: none; color: var(--text-muted); font-weight: 600; font-size: var(--text-sm); transition: background var(--fast); }
+.rd-chips button { min-height: var(--target); padding: var(--sp-1) var(--sp-3); border: 1px solid var(--border); border-radius: var(--r-control); background: none; color: var(--text-muted); font-weight: 600; font-size: var(--text-sm); transition: background var(--fast); }
 .rd-chips button:hover { background: var(--hover); color: var(--text); }
 .rd-chips button:active { background: var(--pressed); }
 .rd-chips button.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
@@ -120,7 +120,7 @@
 .ep-steps .btn { flex: none; }
 /* Each shows a theme of the page, in that theme's own colours (the reader sets them). */
 .ep-themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr)); gap: var(--sp-2); }
-.ep-themes button { display: grid; place-items: center; min-height: var(--target); padding: var(--sp-2); border: 1px solid var(--border); border-radius: var(--radius); font-weight: 600; font-size: var(--text-lg); line-height: 1.2; }
+.ep-themes button { display: grid; place-items: center; min-height: var(--target); padding: var(--sp-2); border: 1px solid var(--border); border-radius: var(--r-control); font-weight: 600; font-size: var(--text-lg); line-height: 1.2; }
 .ep-themes button small { display: block; font-weight: 500; font-size: var(--text-xs); text-transform: capitalize; }
 .ep-themes button:hover { border-color: var(--text-muted); }
 .ep-themes button.on { box-shadow: 0 0 0 2px var(--surface-raised), 0 0 0 5px var(--accent); }
@@ -128,14 +128,14 @@
 
 /* ------------------------------------------------------------- colours to pick */
 /* The colour itself is the note's or the ink's (--dot), drawn as a dot in the middle of a control of full size. */
-.ep-dot, .ink-swatch { display: grid; place-items: center; flex: none; width: var(--target); height: var(--target); padding: 0; border: 0; border-radius: var(--radius); background: none; color: inherit; transition: background var(--fast); }
+.ep-dot, .ink-swatch { display: grid; place-items: center; flex: none; width: var(--target); height: var(--target); padding: 0; border: 0; border-radius: var(--r-control); background: none; color: inherit; transition: background var(--fast); }
 .ep-dot::before, .ink-swatch::before { content: ''; grid-area: 1 / 1; width: 1.75rem; height: 1.75rem; border: 2px solid var(--text-muted); border-radius: 50%; background: var(--dot, transparent); }
 .ep-dot > svg { grid-area: 1 / 1; width: 1rem; height: 1rem; }
 .ep-dot:hover, .ink-swatch:hover { background: var(--hover); }
 .ep-dot:active, .ink-swatch:active { background: var(--pressed); }
 .ep-dot.on::before, .ink-swatch.on::before { border-color: var(--surface-raised); box-shadow: 0 0 0 3px var(--accent); }
 .ink-swatch.sm::before { width: 1.25rem; height: 1.25rem; }
-:is(.ep-palette, .ink-field) input[type=color] { width: var(--target); height: var(--target); padding: .5rem; border: 0; border-radius: var(--radius); background: none; cursor: pointer; }
+:is(.ep-palette, .ink-field) input[type=color] { width: var(--target); height: var(--target); padding: .5rem; border: 0; border-radius: var(--r-control); background: none; cursor: pointer; }
 :is(.ep-palette, .ink-field) input[type=color]:hover { background: var(--hover); }
 :is(.ep-palette, .ink-field) input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
 :is(.ep-palette, .ink-field) input[type=color]::-webkit-color-swatch { border: 2px solid var(--text-muted); border-radius: 50%; }
@@ -145,7 +145,7 @@
 /* ------------------------------------------------------------- pop-ups */
 .ep-pop { position: fixed; z-index: 7; transform: translateX(-50%); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--sp-1); width: max-content; max-width: calc(100vw - var(--sp-4)); max-height: calc(100vh - var(--sp-4)); overflow: auto;
   padding: var(--sp-1); background: var(--surface-raised); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); animation: rd-fade var(--fast) ease-out; }
-.ep-pop > button:not(.ep-dot) { min-width: var(--target); min-height: var(--target); padding: var(--sp-1) var(--sp-3); border: 0; border-radius: var(--radius); background: none; font-weight: 500; font-size: var(--text-sm); white-space: nowrap; transition: background var(--fast); }
+.ep-pop > button:not(.ep-dot) { min-width: var(--target); min-height: var(--target); padding: var(--sp-1) var(--sp-3); border: 0; border-radius: var(--r-control); background: none; font-weight: 500; font-size: var(--text-sm); white-space: nowrap; transition: background var(--fast); }
 .ep-pop > button:not(.ep-dot):hover { background: var(--hover); }
 .ep-pop > button:not(.ep-dot):active { background: var(--pressed); }
 .ep-pop :focus-visible { outline-offset: calc(var(--ring) * -1); }
@@ -178,7 +178,7 @@
   padding: var(--sp-1); background: var(--surface-raised); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); }
 .ink-bar :focus-visible { outline-offset: calc(var(--ring) * -1); }
 .ink-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; }
-.ink-tool, .ink-sizes button { display: grid; place-items: center; flex: none; width: var(--target); height: var(--target); padding: 0; border: 0; border-radius: var(--radius); background: none; color: inherit; transition: background var(--fast); }
+.ink-tool, .ink-sizes button { display: grid; place-items: center; flex: none; width: var(--target); height: var(--target); padding: 0; border: 0; border-radius: var(--r-control); background: none; color: inherit; transition: background var(--fast); }
 .ink-tool svg { width: var(--icon); height: var(--icon); }
 .ink-tool:hover:not(:disabled), .ink-sizes button:hover { background: var(--hover); }
 .ink-tool:active:not(:disabled), .ink-sizes button:active { background: var(--pressed); }

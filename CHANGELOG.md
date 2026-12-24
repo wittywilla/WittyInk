@@ -7,6 +7,7 @@ What changed in WittyInk, newest first. What changed before it had a repository 
 
 ### What's new
 
+- Buttons, chips and segmented controls take the look's button corner.
 - **Made for WittyMediaServer 0.10, module API 7.** `witty.json`, `screens.json` and `settings.json` replace `module.json`, `integration.json` and `sdui.json`; a Rust program (on demand, 16 MB, stopped half a minute after the last call) answers the new `reader.ink` shared feature.
 - **One handwriting and highlight setting for every reader.** The pen's behaviour and what each highlight colour means are WittyInk's person settings, and the readers merge them into their own reader settings through `reader.ink` (`crates/witty-ink` is what a reader module links). `docs/RUST-PORT.md` says why this and not a copy in each reader.
 - **Your notes, on one page.** Highlights, notes, bookmarks and handwriting from every reader that is installed: tabs by kind and for what has a note, a search, a list of books and one of colours, and a way to remove one.
