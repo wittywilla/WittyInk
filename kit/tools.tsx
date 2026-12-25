@@ -106,6 +106,20 @@ export function useColorLabels() {
 // and a close button, a body that scrolls, and a backdrop that closes it.
 // The current entry (`.on`) is scrolled into view when it opens.
 const FOCUS_SEL = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+/** A television's arrows in a panel: Up and Down go to the thing before or after, and Left and Right too, except in
+ *  what uses those itself (a slider, a field). True when one did. */
+function remoteStep(e: { key: string; defaultPrevented: boolean; target: EventTarget }, panel: HTMLElement | null): boolean {
+  if (!panel || e.defaultPrevented || !document.documentElement.classList.contains('tv-mode')) return false
+  const by = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]
+  const on = e.target as HTMLElement
+  if (!by || (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && on.matches('input:not([type=checkbox], [type=radio]), textarea, select')) return false
+  const all = [...panel.querySelectorAll<HTMLElement>(FOCUS_SEL)].filter((x) => x.offsetParent !== null)
+  const next = all[all.indexOf(on) + by]
+  next?.focus({ preventScroll: true })
+  next?.scrollIntoView({ block: 'nearest' })
+  return true
+}
+
 export function Sheet({ title, actions, onClose, children }: { title: string; actions?: ReactNode; onClose: () => void; children: ReactNode }) {
   const body = useRef<HTMLDivElement | null>(null)
   const panel = useRef<HTMLElement | null>(null)
@@ -129,6 +143,7 @@ export function Sheet({ title, actions, onClose, children }: { title: string; ac
       <div className="rd-scrim" onClick={onClose} aria-hidden="true" />
       <aside className="rd-panel" role="dialog" aria-label={title} ref={panel} onKeyDown={(e) => {
         if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); e.stopPropagation(); onClose() }
+        else if (remoteStep(e, panel.current)) e.preventDefault()
         else if (e.key === 'Tab' && panel.current) { // the panel is a dialog: Tab stays inside it
           const f = [...panel.current.querySelectorAll<HTMLElement>(FOCUS_SEL)].filter((x) => x.offsetParent !== null)
           if (!f.length) return
