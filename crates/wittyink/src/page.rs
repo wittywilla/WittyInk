@@ -266,8 +266,7 @@ fn colour_rows(books: &[Book], item: &str, colour: &str, meanings: &Meanings) ->
             *found.entry(shown(n)).or_default() += 1;
         }
     }
-    let mut rows: Vec<Row> =
-        all(!colour.is_empty(), "Every colour", address(PAGE, &[("item", item), ("name", name)])).into_iter().collect();
+    let mut rows: Vec<Row> = all(!colour.is_empty(), "Every color", address(PAGE, &[("item", item), ("name", name)])).into_iter().collect();
     // The four with names first, in the order every reader shows them.
     let order = |c: &str| COLOURS.iter().position(|(n, _)| *n == c).unwrap_or(COLOURS.len());
     let mut found: Vec<(String, usize)> = found.into_iter().collect();

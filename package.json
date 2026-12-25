@@ -1,7 +1,7 @@
 {
   "name": "@wittywilla/wittyink",
   "version": "0.6.0-alpha",
-  "description": "What the Witty readers share, as source the readers bundle: the reader host adapter, annotations with undo, highlight colours, notes, definitions, citations and handwriting with pen pressure.",
+  "description": "What the Witty readers share, as source the readers bundle: the reader host adapter, annotations with undo, highlight colors, notes, definitions, citations and handwriting with pen pressure.",
   "license": "AGPL-3.0-or-later",
   "author": "WittyWilla (https://github.com/wittywilla)",
   "type": "module",

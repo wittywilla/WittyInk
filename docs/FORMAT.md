@@ -39,7 +39,7 @@ The file is JSON in UTF-8, named `<title> - notes.json` for one book and `notes.
 | `format` | Always `witty-notes`. A file that says anything else isn't read. |
 | `version` | `1`. A file with a higher number was saved by a newer version and is refused with that reason, never read in part. |
 | `saved` | When it was saved. Every time in the file is in Unix seconds. |
-| `meanings` | What a highlight colour means to the person, by the colour's name (`yellow`, `green`, `blue`, `pink`), at most 40 characters. Left out when there are none. |
+| `meanings` | What a highlight color means to the person, by the color's name (`yellow`, `green`, `blue`, `pink`), at most 40 characters. Left out when there are none. |
 | `books` | The books, at most 10,000. |
 
 ## A book
@@ -76,15 +76,15 @@ WittyInk with, below, and are ignored in a file.)
 - **Which book**: the same file by its fingerprint; else the only book whose title is the same (and whose author is, where both are
   known), ignoring case and spaces. When two could be it, none is: notes never go on a guess, and the person is told which book isn't here.
 - **Nothing twice**: a note of the same kind, at the same place, with the same quote and data is already there and stays as it is, with
-  its own colour and words.
-- A place is taken only when it is newer than the person's own. A colour's meaning is taken only when the person gave it none.
+  its own color and words.
+- A place is taken only when it is newer than the person's own. A color's meaning is taken only when the person gave it none.
 
 Fields that aren't in this document are ignored. A change that an older reader would get wrong raises `version`.
 
 ## The same notes in Markdown
 
 `<title> - notes.md` is for reading, not for bringing back: the title and author, a heading for each chapter or page, highlights as
-quotes with what their colour means and what was written on them, bookmarks, and how many strokes of handwriting there are.
+quotes with what their color means and what was written on them, bookmarks, and how many strokes of handwriting there are.
 
 ## Shared features: every reader's notes on one page
 

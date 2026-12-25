@@ -5,7 +5,7 @@
     "pressure": {
       "type": "boolean",
       "title": "Pen pressure",
-      "description": "Pressing harder draws a thicker line. The pen's colours and sizes are chosen in the reader.",
+      "description": "Pressing harder draws a thicker line. The pen's colors and sizes are chosen in the reader.",
       "default": true,
       "x-witty-scope": "person",
       "x-witty-page": "reading",
@@ -41,42 +41,42 @@
     "meaningYellow": {
       "type": "string",
       "title": "Yellow",
-      "description": "What a yellow highlight means to you, shown in the notes and under the highlight colours. Such as Important. Empty: it has no meaning.",
+      "description": "What a yellow highlight means to you, shown in the notes and under the highlight colors. Such as Important. Empty: it has no meaning.",
       "default": "",
       "maxLength": 40,
       "x-witty-scope": "person",
       "x-witty-page": "reading",
-      "x-witty-group": "What each highlight colour means"
+      "x-witty-group": "What each highlight color means"
     },
     "meaningGreen": {
       "type": "string",
       "title": "Green",
-      "description": "What a green highlight means to you, shown in the notes and under the highlight colours. Such as Definition. Empty: it has no meaning.",
+      "description": "What a green highlight means to you, shown in the notes and under the highlight colors. Such as Definition. Empty: it has no meaning.",
       "default": "",
       "maxLength": 40,
       "x-witty-scope": "person",
       "x-witty-page": "reading",
-      "x-witty-group": "What each highlight colour means"
+      "x-witty-group": "What each highlight color means"
     },
     "meaningBlue": {
       "type": "string",
       "title": "Blue",
-      "description": "What a blue highlight means to you, shown in the notes and under the highlight colours. Such as Question. Empty: it has no meaning.",
+      "description": "What a blue highlight means to you, shown in the notes and under the highlight colors. Such as Question. Empty: it has no meaning.",
       "default": "",
       "maxLength": 40,
       "x-witty-scope": "person",
       "x-witty-page": "reading",
-      "x-witty-group": "What each highlight colour means"
+      "x-witty-group": "What each highlight color means"
     },
     "meaningPink": {
       "type": "string",
       "title": "Pink",
-      "description": "What a pink highlight means to you, shown in the notes and under the highlight colours. Such as Quote. Empty: it has no meaning.",
+      "description": "What a pink highlight means to you, shown in the notes and under the highlight colors. Such as Quote. Empty: it has no meaning.",
       "default": "",
       "maxLength": 40,
       "x-witty-scope": "person",
       "x-witty-page": "reading",
-      "x-witty-group": "What each highlight colour means"
+      "x-witty-group": "What each highlight color means"
     }
   },
   "additionalProperties": false

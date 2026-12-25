@@ -37,7 +37,7 @@
             "name": "colour",
             "in": "query",
             "required": false,
-            "description": "Only highlights of these colours, separated by commas: yellow, green, blue, pink or #rrggbb.",
+            "description": "Only highlights of these colors, separated by commas: yellow, green, blue, pink or #rrggbb.",
             "schema": {
               "type": "string",
               "maxLength": 200
@@ -152,7 +152,7 @@
       "get": {
         "operationId": "saveNotesMarkdown",
         "summary": "The person's notes as Markdown.",
-        "description": "By book and chapter or page: quotes with what their colour means and what was written on them, bookmarks, and how many strokes of handwriting there are. The filters narrow it.",
+        "description": "By book and chapter or page: quotes with what their color means and what was written on them, bookmarks, and how many strokes of handwriting there are. The filters narrow it.",
         "x-witty-auth": "user",
         "x-witty-max-answer": "64MB",
         "parameters": [
@@ -180,7 +180,7 @@
             "name": "colour",
             "in": "query",
             "required": false,
-            "description": "Only highlights of these colours, separated by commas: yellow, green, blue, pink or #rrggbb.",
+            "description": "Only highlights of these colors, separated by commas: yellow, green, blue, pink or #rrggbb.",
             "schema": {
               "type": "string",
               "maxLength": 200

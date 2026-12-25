@@ -117,7 +117,7 @@ impl Note {
             return Err(Refused::Bad("pos is a chapter or page plus how far into it"));
         }
         if !colour_ok(&self.color) {
-            return Err(Refused::Bad("unknown colour"));
+            return Err(Refused::Bad("unknown color"));
         }
         if self.kind == "bookmark" {
             self.data.clear();

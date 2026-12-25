@@ -111,8 +111,8 @@ export function InkBar({ p, set, undo, redo, canUndo, canRedo, done, extra }: {
           <button key={v} className={'ink-tool' + (p.tool === v ? ' on' : '')} aria-pressed={p.tool === v} title={`${label}${v === 'eraser' ? ' (e)' : ''}`} aria-label={label} onClick={() => set({ tool: v })}>{icon}</button>
         ))}
         <span className="ink-sep" />
-        <button ref={swatch} className="ink-swatch" style={dot(color)} aria-label={`Colour: ${colourWords(color)}`} aria-haspopup="true" aria-expanded={open === 'color'} title="Colour" onClick={() => setOpen(open === 'color' ? null : 'color')} />
-        {p.recent.filter((c) => c !== color).slice(0, 4).map((c) => <button key={c} className="ink-swatch sm" style={dot(c)} aria-label={`Colour: ${colourWords(c)}`} title={colourWords(c)} onClick={() => pick(c)} />)}
+        <button ref={swatch} className="ink-swatch" style={dot(color)} aria-label={`Color: ${colourWords(color)}`} aria-haspopup="true" aria-expanded={open === 'color'} title="Color" onClick={() => setOpen(open === 'color' ? null : 'color')} />
+        {p.recent.filter((c) => c !== color).slice(0, 4).map((c) => <button key={c} className="ink-swatch sm" style={dot(c)} aria-label={`Color: ${colourWords(c)}`} title={colourWords(c)} onClick={() => pick(c)} />)}
         <span className="ink-sep" />
         <div className="ink-sizes" role="radiogroup" aria-label="Thickness">
           {SIZES[t].map((s) => (
@@ -131,9 +131,9 @@ export function InkBar({ p, set, undo, redo, canUndo, canRedo, done, extra }: {
       </div>
       {open === 'color' && (
         <div className="ink-pop">
-          <div className="ink-grid" role="group" aria-label="Colours">{palette.map((c) => <button key={c} className={'ink-swatch' + (c === color ? ' on' : '')} style={dot(c)} aria-label={colourWords(c)} title={colourWords(c)} aria-pressed={c === color} onClick={() => pick(c)} />)}</div>
+          <div className="ink-grid" role="group" aria-label="Colors">{palette.map((c) => <button key={c} className={'ink-swatch' + (c === color ? ' on' : '')} style={dot(c)} aria-label={colourWords(c)} title={colourWords(c)} aria-pressed={c === color} onClick={() => pick(c)} />)}</div>
           {t !== 'marker' && <div className="ink-grid">{MARKER_COLORS.slice(0, 6).map((c) => <button key={c} className="ink-swatch" style={dot(c)} aria-label={colourWords(c)} title={colourWords(c)} onClick={() => pick(c)} />)}</div>}
-          <label className="ink-field">Any colour <input type="color" value={color} onChange={(e) => pick(e.target.value)} /></label>
+          <label className="ink-field">Any color <input type="color" value={color} onChange={(e) => pick(e.target.value)} /></label>
         </div>
       )}
       {open === 'more' && (
