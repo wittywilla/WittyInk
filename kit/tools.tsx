@@ -106,6 +106,20 @@ export function useColorLabels() {
 // and a close button, a body that scrolls, and a backdrop that closes it.
 // The current entry (`.on`) is scrolled into view when it opens.
 const FOCUS_SEL = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+/** A television's arrows in a panel: Up and Down go to the thing before or after, and Left and Right too, except in
+ *  what uses those itself (a slider, a field). True when one did. */
+function remoteStep(e: { key: string; defaultPrevented: boolean; target: EventTarget }, panel: HTMLElement | null): boolean {
+  if (!panel || e.defaultPrevented || !document.documentElement.classList.contains('tv-mode')) return false
+  const by = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]
+  const on = e.target as HTMLElement
+  if (!by || (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && on.matches('input:not([type=checkbox], [type=radio]), textarea, select')) return false
+  const all = [...panel.querySelectorAll<HTMLElement>(FOCUS_SEL)].filter((x) => x.offsetParent !== null)
+  const next = all[all.indexOf(on) + by]
+  next?.focus({ preventScroll: true })
+  next?.scrollIntoView({ block: 'nearest' })
+  return true
+}
+
 export function Sheet({ title, actions, onClose, children }: { title: string; actions?: ReactNode; onClose: () => void; children: ReactNode }) {
   const body = useRef<HTMLDivElement | null>(null)
   const panel = useRef<HTMLElement | null>(null)
@@ -129,6 +143,7 @@ export function Sheet({ title, actions, onClose, children }: { title: string; ac
       <div className="rd-scrim" onClick={onClose} aria-hidden="true" />
       <aside className="rd-panel" role="dialog" aria-label={title} ref={panel} onKeyDown={(e) => {
         if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); e.stopPropagation(); onClose() }
+        else if (remoteStep(e, panel.current)) e.preventDefault()
         else if (e.key === 'Tab' && panel.current) { // the panel is a dialog: Tab stays inside it
           const f = [...panel.current.querySelectorAll<HTMLElement>(FOCUS_SEL)].filter((x) => x.offsetParent !== null)
           if (!f.length) return
@@ -171,11 +186,11 @@ export function Range({ value, min, max, step, onChange, label, valueText, dir }
 
 export function Palette({ current, labels, onPick }: { current: string; labels: Record<string, string>; onPick: (c: string) => void }) {
   return (
-    <div className="ep-palette" role="group" aria-label="Colours">
+    <div className="ep-palette" role="group" aria-label="Colors">
       {[...QUICK, ...MARKER_COLORS.filter((c) => !Object.values(NAMED).includes(c))].map((c) => (
         <button key={c} className={'ep-dot' + (current === c ? ' on' : '')} style={dot(c)} title={labels[c] || colourWords(c)} aria-label={labels[c] || colourWords(c)} aria-pressed={current === c} onClick={() => onPick(c)} />
       ))}
-      <input type="color" aria-label="Any colour" value={hex(current)} onChange={(e) => onPick(colorName(e.target.value))} />
+      <input type="color" aria-label="Any color" value={hex(current)} onChange={(e) => onPick(colorName(e.target.value))} />
     </div>
   )
 }
@@ -249,12 +264,12 @@ export function NotesPanel({ anns, labels, setLabel, place, open, remove, state 
       )}
       {used.length > 0 && (
         <details className="ep-labels">
-          <summary>Colours{f.color ? ' (filtered)' : ''}</summary>
-          <p className="muted small">Name what each colour means to you, like “Definition” or “Question”. Pick a colour to show only that one.</p>
+          <summary>Colors{f.color ? ' (filtered)' : ''}</summary>
+          <p className="muted small">Name what each color means to you, like “Definition” or “Question”. Pick a color to show only that one.</p>
           {used.map((c) => (
             <div key={c} className="ep-label">
               <button className={'ep-dot' + (f.color === c ? ' on' : '')} style={dot(c)} aria-pressed={f.color === c} aria-label={`Only ${labels[c] || c}`} onClick={() => { setF({ ...f, color: f.color === c ? '' : c }); setLimit(NOTES_PAGE) }} />
-              <input className="input" value={labels[c] || ''} placeholder="Name this colour" aria-label={`Meaning of ${c}`} onChange={(e) => setLabel(c, e.target.value)} />
+              <input className="input" value={labels[c] || ''} placeholder="Name this color" aria-label={`Meaning of ${c}`} onChange={(e) => setLabel(c, e.target.value)} />
             </div>
           ))}
         </details>
@@ -380,7 +395,7 @@ export function SelectionBar({ x, y, y2 = y + 24, quote, labels, onHighlight, on
         else if (ref.current && roveKey(ref.current, e.key)) e.preventDefault()
       }}>
       {QUICK.map((c) => <button key={c} className="ep-dot" style={dot(c)} onClick={() => onHighlight(c)} title={labels[c] || colourWords(c)} aria-label={`Highlight ${labels[c] || colourWords(c)}`} />)}
-      <button className={'ep-dot more' + (more ? ' on' : '')} onClick={() => setMore(!more)} aria-expanded={more} aria-label="More colours" title="More colours"><IconZoomIn /></button>
+      <button className={'ep-dot more' + (more ? ' on' : '')} onClick={() => setMore(!more)} aria-expanded={more} aria-label="More colors" title="More colors"><IconZoomIn /></button>
       <span className="ep-sep" />
       <button onClick={onNote}>Note</button>
       {onDefine && quote.trim().split(/\s+/).length <= 3 && <button onClick={then(() => onDefine(quote.trim()))}>Define</button>}

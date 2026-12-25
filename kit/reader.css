@@ -29,6 +29,7 @@
   display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: var(--sp-2); padding: var(--sp-1) var(--sp-2);
   background: var(--surface-raised); border: 1px solid var(--border); border-radius: var(--radius); font-size: var(--text-sm); font-variant-numeric: tabular-nums;
   transition: opacity var(--fast), transform var(--fast) var(--ease); }
+.tv-mode .reader-foot { max-width: 52rem; row-gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); }
 .reader-foot.hidden { transform: translateY(var(--sp-3)); }
 .rd-foot-info { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--sp-2); padding: 0 var(--sp-2) var(--sp-1); color: var(--text-muted); text-align: center; }
 .rd-foot-info b { color: var(--text); font-weight: 600; }

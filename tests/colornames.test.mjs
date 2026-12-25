@@ -16,10 +16,10 @@ test('the plain colours', () => {
   assert.equal(colourWords('#af52de'), 'purple')
 })
 
-test('greys, dark and light shades', () => {
-  assert.equal(colourWords('#8e8e93'), 'grey')
-  assert.equal(colourWords('#3a3a3c'), 'dark grey')
-  assert.equal(colourWords('#c7c7cc'), 'light grey')
+test('grays, dark and light shades', () => {
+  assert.equal(colourWords('#8e8e93'), 'gray')
+  assert.equal(colourWords('#3a3a3c'), 'dark gray')
+  assert.equal(colourWords('#c7c7cc'), 'light gray')
   assert.equal(colourWords('#0a2a7a'), 'dark blue')
   assert.equal(colourWords('#4e342e'), 'dark brown')
 })

@@ -1,6 +1,6 @@
 # WittyInk
 
-The study and handwriting tools that WittyEbook, WittyPDF and WittyComics share: highlights, notes, bookmarks, citations, definitions and a pen with pressure. It is a module of [WittyMediaServer](https://github.com/wittywilla/WittyMediaServer), with the books library's pages, a page of all your notes, and one setting for the pen and the highlight colours in every reader.
+The study and handwriting tools that WittyEbook, WittyPDF and WittyComics share: highlights, notes, bookmarks, citations, definitions and a pen with pressure. It is a module of [WittyMediaServer](https://github.com/wittywilla/WittyMediaServer), with the books library's pages, a page of all your notes, and one setting for the pen and the highlight colors in every reader.
 
 The Rust version (0.10, module API 7) is in the making on the `testing` branch. It is built but not tested yet, so expect rough edges.
 
@@ -12,7 +12,7 @@ The Rust version (0.10, module API 7) is in the making on the `testing` branch. 
 | [docs/FORMAT.md](docs/FORMAT.md) | The file of notes, the same for the server and for apps |
 | [docs/RUST-PORT.md](docs/RUST-PORT.md) | The routes and calls between WittyInk and the readers |
 
-## Licence
+## License
 
 GNU Affero General Public License v3.0 (or later): see [LICENSE](LICENSE) and [NOTICE](NOTICE). If you redistribute it or build on it, please keep the NOTICE attribution.
 

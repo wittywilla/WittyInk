@@ -27,7 +27,7 @@
   --fast: .15s; --ease: cubic-bezier(.2, .8, .2, 1);
 }
 /* On a TV the focus is seen from the sofa, and everything is a step larger. */
-.tv-mode { --ring: 5px; --target: 3.5rem; --icon: 1.75rem; }
+.tv-mode { --ring: 5px; --target: 3.5rem; --icon: 1.75rem; --text-xs: 1.125rem; --text-sm: 1.25rem; --text-md: 1.375rem; --text-lg: 1.75rem; }
 @media (prefers-reduced-motion: reduce) { :root { --fast: 0s; } }
 
 * { box-sizing: border-box; }

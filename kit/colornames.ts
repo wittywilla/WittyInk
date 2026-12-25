@@ -24,7 +24,7 @@ export function colourWords(hex: string): string {
   if (l < 0.1) return 'black'
   if (l > 0.95) return 'white'
   const shade = l < 0.28 ? 'dark ' : l > 0.78 ? 'light ' : ''
-  if (s < 0.14) return l < 0.28 ? 'dark grey' : l > 0.78 ? 'light grey' : 'grey'
+  if (s < 0.14) return l < 0.28 ? 'dark gray' : l > 0.78 ? 'light gray' : 'gray'
   if ((h < 45 || h >= 345) && ((s < 0.4 && l < 0.65) || (l < 0.45 && s < 0.5))) return `${shade}brown`.trim()
   const hue = h < 12 || h >= 345 ? 'red' : h < 40 ? 'orange' : h < 68 ? 'yellow' : h < 95 ? 'lime' : h < 165 ? 'green' : h < 190 ? 'teal' : h < 200 ? 'cyan' : h < 258 ? 'blue' : h < 292 ? 'purple' : 'pink'
   return `${shade}${hue}`

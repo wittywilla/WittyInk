@@ -565,7 +565,7 @@
       "when": {
         "hasLibrary": "books"
       },
-      "description": "Everything the person marked and wrote in any reader: highlights, notes, bookmarks and handwriting, each with its book and its chapter or page. Tabs by kind and only what has a note, a list of books and one of colours to narrow it, ways to save it, and a way to bring a saved file back. The page's address carries the book (item), its name (name) and the colour (of).",
+      "description": "Everything the person marked and wrote in any reader: highlights, notes, bookmarks and handwriting, each with its book and its chapter or page. Tabs by kind and only what has a note, a list of books and one of colors to narrow it, ways to save it, and a way to bring a saved file back. The page's address carries the book (item), its name (name) and the color (of).",
       "sections": [
         {
           "id": "kinds",
@@ -769,7 +769,7 @@
           "id": "colours",
           "component": "List",
           "props": {
-            "title": "By colour",
+            "title": "By color",
             "focusable": true,
             "empty": "hide"
           },
@@ -910,8 +910,8 @@
         {
           "name": "colour",
           "type": "string",
-          "label": "Colour",
-          "help": "Only this highlight colour: yellow, green, blue, pink or #rrggbb. $of on the page.",
+          "label": "Color",
+          "help": "Only this highlight color: yellow, green, blue, pink or #rrggbb. $of on the page.",
           "maxLength": 20
         },
         {
@@ -984,8 +984,8 @@
         {
           "name": "colour",
           "type": "string",
-          "label": "Colour",
-          "help": "Only this highlight colour: yellow, green, blue, pink or #rrggbb. $of on the page.",
+          "label": "Color",
+          "help": "Only this highlight color: yellow, green, blue, pink or #rrggbb. $of on the page.",
           "maxLength": 20
         },
         {
@@ -1007,8 +1007,8 @@
     },
     {
       "type": "wittyink.noteColours",
-      "label": "Highlight colours in use",
-      "description": "The colours the person's highlights have, with what each means to them; each opens the notes page on that colour.",
+      "label": "Highlight colors in use",
+      "description": "The colors the person's highlights have, with what each means to them; each opens the notes page on that color.",
       "icon": "list",
       "category": "",
       "params": [
@@ -1022,8 +1022,8 @@
         {
           "name": "colour",
           "type": "string",
-          "label": "Colour",
-          "help": "Only this highlight colour: yellow, green, blue, pink or #rrggbb. $of on the page.",
+          "label": "Color",
+          "help": "Only this highlight color: yellow, green, blue, pink or #rrggbb. $of on the page.",
           "maxLength": 20
         }
       ],
@@ -1032,7 +1032,7 @@
       ],
       "cardStyle": "tile",
       "paged": true,
-      "title": "By colour"
+      "title": "By color"
     },
     {
       "type": "wittyink.noteFiles",
@@ -1051,8 +1051,8 @@
         {
           "name": "colour",
           "type": "string",
-          "label": "Colour",
-          "help": "Only this highlight colour: yellow, green, blue, pink or #rrggbb. $of on the page.",
+          "label": "Color",
+          "help": "Only this highlight color: yellow, green, blue, pink or #rrggbb. $of on the page.",
           "maxLength": 20
         }
       ],
