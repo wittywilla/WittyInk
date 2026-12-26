@@ -467,6 +467,16 @@
           "source": {
             "type": "continueWatching",
             "media": "read"
+          },
+          "when": {
+            "any": [
+              {
+                "hasLibrary": "books"
+              },
+              {
+                "hasLibrary": "audiobooks"
+              }
+            ]
           }
         },
         {
@@ -489,6 +499,37 @@
           "source": {
             "type": "recentlyAdded",
             "library": "$each"
+          },
+          "when": {
+            "any": [
+              {
+                "hasLibrary": "books"
+              },
+              {
+                "hasLibrary": "audiobooks"
+              }
+            ]
+          }
+        },
+        {
+          "id": "none",
+          "component": "Notice",
+          "props": {
+            "icon": "book",
+            "text": "Your books, comics and audiobooks show here. An administrator adds a books library first, in Settings > Libraries.",
+            "tone": "info"
+          },
+          "when": {
+            "not": {
+              "any": [
+                {
+                  "hasLibrary": "books"
+                },
+                {
+                  "hasLibrary": "audiobooks"
+                }
+              ]
+            }
           }
         }
       ]
@@ -568,6 +609,13 @@
       "description": "Everything the person marked and wrote in any reader: highlights, notes, bookmarks and handwriting, each with its book and its chapter or page. Tabs by kind and only what has a note, a list of books and one of colors to narrow it, ways to save it, and a way to bring a saved file back. The page's address carries the book (item), its name (name) and the color (of).",
       "sections": [
         {
+          "id": "intro",
+          "component": "Text",
+          "props": {
+            "text": "Everything you highlight, bookmark and write in your books, in one place. Only you see it."
+          }
+        },
+        {
           "id": "kinds",
           "component": "Tabs",
           "props": {
@@ -598,7 +646,7 @@
                     "title": "",
                     "focusable": true,
                     "empty": "message",
-                    "emptyText": "No notes here. Highlight, bookmark or write in a book, a comic or a PDF, and it shows here."
+                    "emptyText": "No notes yet. Open a book, a comic or a PDF, and mark something in it."
                   },
                   "source": {
                     "type": "wittyink.notes",
@@ -798,7 +846,7 @@
           "component": "Text",
           "props": {
             "role": "caption",
-            "text": "Notes saved here or in a reader app come back from their file. They go with the same book, or with the only copy that has its title, and nothing is added twice."
+            "text": "Saved your notes to a file before? Bring them back here. Nothing is added twice."
           }
         },
         {
@@ -875,7 +923,11 @@
         "hasLibrary": "books"
       },
       "placement": {
-        "phone": "more"
+        "desktop": "more",
+        "phone": "more",
+        "tablet": "more",
+        "tv": "more",
+        "web": "more"
       }
     },
     {
@@ -888,7 +940,11 @@
         "hasLibrary": "books"
       },
       "placement": {
-        "phone": "more"
+        "desktop": "more",
+        "phone": "more",
+        "tablet": "more",
+        "tv": "more",
+        "web": "more"
       }
     }
   ],
