@@ -9,7 +9,7 @@
   "status": "beta",
   "api": "7",
   "server": ">=0.10.0-alpha <0.11.0",
-  "summary": "What every reader shares: the books library page, all your notes on one page, and handwriting and highlight settings that follow you into every reader.",
+  "summary": "One books page, all your notes together, and pen settings for every reader",
   "description": "docs/description.md",
   "icon": "icon.svg",
   "categories": [
@@ -18,14 +18,14 @@
   "permissions": [
     {
       "capability": "features.provide",
-      "why": "Gives the readers (books, comics, PDFs) your handwriting and highlight choices, so one setting covers them all.",
+      "why": "To give the book, comic and PDF readers your handwriting and highlight choices, so one setting covers them all.",
       "features": [
         "reader.ink"
       ]
     },
     {
       "capability": "features.use",
-      "why": "Asks the readers for your own notes, so one page shows them all and saves them as a file, and gives a reader the notes of a file you bring back.",
+      "why": "To show all your notes from the readers on one page, save them as a file, and bring a saved file back.",
       "features": [
         "notes.ebook",
         "notes.comic",
