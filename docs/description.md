@@ -1,14 +1,8 @@
-# WittyInk
+Gives your books one page and keeps what you wrote in any reader together. It works with WittyEbook, WittyComics and WittyPDF.
 
-WittyInk gives a books library its page: what you are reading, then every book, with series and
-authors, narrowed to books, PDFs or comics and sorted by title or by when it was added. It is drawn
-by every app the same way, a television included.
+- A books page on every device, TVs included: what you're reading, then every book, with series and authors, narrowed to books, PDFs or comics and sorted by title or date added.
+- Your notes: every highlight, note, bookmark and handwriting on one page, narrowed by book, kind, color or words.
+- Save your notes to read or print, or as a file you can bring back later.
+- Pen settings (pressure, pen only, writing straight away, highlighting text) and your own meaning for each highlight color, set once under Settings, Reading.
 
-It also keeps what the readers (WittyEbook, WittyComics, WittyPDF) share: how your pen behaves
-(pressure, pen only, writing at once, highlighter over text) and what each highlight color means to
-you. Set them once, under Settings, Reading; every reader uses them.
-
-**Your notes** shows everything you marked and wrote in any of the readers on one page: narrow it by
-book, kind, color or words, save it to read or print, or save it as a file and bring it back later.
-
-WittyInk runs nothing while nobody opens a book or their notes.
+It needs at least one of those readers to open books. Nothing is sent outside your server.
