@@ -5,7 +5,7 @@
     "pressure": {
       "type": "boolean",
       "title": "Pen pressure",
-      "description": "Pressing harder draws a thicker line. The pen's colors and sizes are chosen in the reader.",
+      "description": "Pressing harder draws a thicker line.",
       "default": true,
       "x-witty-scope": "person",
       "x-witty-page": "reading",
@@ -22,7 +22,7 @@
     },
     "autoPen": {
       "type": "boolean",
-      "title": "A pen writes straight away",
+      "title": "A pen writes at once",
       "description": "No need to choose the pen tool first.",
       "default": true,
       "x-witty-scope": "person",
@@ -32,7 +32,7 @@
     "snap": {
       "type": "boolean",
       "title": "Highlighter over text highlights it",
-      "description": "A highlighter stroke across words becomes a text highlight.",
+      "description": "A stroke of the highlighter across words marks the words themselves.",
       "default": true,
       "x-witty-scope": "person",
       "x-witty-page": "reading",
@@ -41,7 +41,7 @@
     "meaningYellow": {
       "type": "string",
       "title": "Yellow",
-      "description": "What a yellow highlight means to you, shown in the notes and under the highlight colors. Such as Important. Empty: it has no meaning.",
+      "description": "Such as Important. It is shown beside the color in your notes. Leave it empty for none.",
       "default": "",
       "maxLength": 40,
       "x-witty-scope": "person",
@@ -51,7 +51,7 @@
     "meaningGreen": {
       "type": "string",
       "title": "Green",
-      "description": "What a green highlight means to you, shown in the notes and under the highlight colors. Such as Definition. Empty: it has no meaning.",
+      "description": "Such as Definition. It is shown beside the color in your notes. Leave it empty for none.",
       "default": "",
       "maxLength": 40,
       "x-witty-scope": "person",
@@ -61,7 +61,7 @@
     "meaningBlue": {
       "type": "string",
       "title": "Blue",
-      "description": "What a blue highlight means to you, shown in the notes and under the highlight colors. Such as Question. Empty: it has no meaning.",
+      "description": "Such as Question. It is shown beside the color in your notes. Leave it empty for none.",
       "default": "",
       "maxLength": 40,
       "x-witty-scope": "person",
@@ -71,7 +71,7 @@
     "meaningPink": {
       "type": "string",
       "title": "Pink",
-      "description": "What a pink highlight means to you, shown in the notes and under the highlight colors. Such as Quote. Empty: it has no meaning.",
+      "description": "Such as Quote. It is shown beside the color in your notes. Leave it empty for none.",
       "default": "",
       "maxLength": 40,
       "x-witty-scope": "person",

@@ -3,6 +3,10 @@
 What changed in WittyInk, newest first. What changed before it had a repository of its own is in the
 [WittyMediaServer changelog](https://github.com/wittywilla/WittyMediaServer/blob/master/CHANGELOG.md).
 
+## Unreleased
+
+- **Your notes and Books say what they are for**, sit under More instead of beside each reader's own entry, and Books says how to start when there is no library.
+
 ## 0.6.0-alpha
 
 ### What's new
